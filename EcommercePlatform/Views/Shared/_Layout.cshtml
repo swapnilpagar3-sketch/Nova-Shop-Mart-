@@ -1,0 +1,497 @@
+@using System.Security.Claims
+@inject EcommercePlatform.Services.CartService.ICartService CartService
+@inject EcommercePlatform.Services.NotificationService.INotificationService NotificationService
+@inject EcommercePlatform.Services.ProductService.IProductService ProductService
+
+@{
+    var isAuthenticated = User.Identity != null && User.Identity.IsAuthenticated;
+    var userName = User.Identity?.Name ?? "Guest";
+    var userEmail = User.FindFirstValue(ClaimTypes.Email) ?? "";
+    var userRole = User.FindFirstValue(ClaimTypes.Role) ?? "Customer";
+    var avatarClaim = User.FindFirst("AvatarUrl")?.Value;
+    var userAvatar = !string.IsNullOrWhiteSpace(avatarClaim) ? avatarClaim : "/images/avatars/customer.svg";
+    var isAdmin = isAuthenticated && User.IsInRole("Admin");
+    var isDeliveryAgent = isAuthenticated && User.IsInRole("DeliveryAgent");
+    var canSell = isAuthenticated && (User.IsInRole("Seller") || User.IsInRole("Admin"));
+    var canDeliver = isAuthenticated && (User.IsInRole("DeliveryAgent") || User.IsInRole("Admin"));
+    var navCategories = await ProductService.GetCategoriesAsync();
+
+    int? userId = null;
+    if (isAuthenticated && int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var parsedId))
+    {
+        userId = parsedId;
+    }
+
+    var sessionId = Context.Session.GetString("NovaMart_CartSession") ?? "";
+    var cartCount = await CartService.GetCartCountAsync(userId, sessionId);
+    var unreadNotifs = userId.HasValue ? await NotificationService.GetUnreadCountAsync(userId.Value) : 0;
+    var recentNotifs = userId.HasValue ? await NotificationService.GetUserNotificationsAsync(userId.Value) : new();
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - NovaMart | India's Smart Shopping Destination</title>
+    <link rel="icon" type="image/webp" href="~/images/Novamart3.webp" />
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <!-- Custom Theme CSS -->
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+
+    <!-- ═══ Top Bar: Promo + Live Clock ═══ -->
+    <div class="top-announcement-bar py-1 px-3 no-print">
+        <div class="container-fluid d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <span class="badge bg-warning text-dark fw-bold px-2 py-1">
+                    <i class="bi bi-tag-fill me-1"></i>OFFER
+                </span>
+                <span class="small">
+                    Use code <strong>SAVE20</strong> &bull; Get 20% OFF on orders above ₹100 &bull;
+                    <i class="bi bi-truck me-1"></i>Free Express Delivery above ₹150
+                </span>
+            </div>
+            <div class="d-flex align-items-center gap-3">
+                <div class="clock-box">
+                    <i class="bi bi-calendar3 text-warning"></i>
+                    <span id="dateDisplay" class="clock-date">---</span>
+                    <span class="text-secondary">|</span>
+                    <i class="bi bi-clock-fill text-warning"></i>
+                    <span id="clockDisplay" class="clock-time">--:--:--</span>
+                </div>
+                <span class="text-secondary d-none d-md-inline">|</span>
+                <a asp-controller="Microservices" asp-action="Index" class="small fw-semibold text-warning d-none d-md-inline">
+                    <i class="bi bi-grid-3x3-gap-fill me-1"></i>Smart Order Hub
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ Main Navbar ═══ -->
+    <header class="main-navbar sticky-top no-print">
+        <div class="container-fluid px-3 px-lg-5 py-2">
+            <div class="d-flex align-items-center justify-content-between gap-3">
+
+                <!-- Brand Logo -->
+                <a class="navbar-brand d-flex align-items-center" asp-controller="Home" asp-action="Index">
+                    <img src="~/images/Novamart3.webp" alt="NovaMart – India's Smart Shopping" class="brand-logo-img" />
+                </a>
+
+                <!-- Search Bar -->
+                <div class="flex-grow-1 d-none d-lg-block mx-4" style="max-width: 540px;">
+                    <form asp-controller="Catalog" asp-action="Index" method="get">
+                        <div class="input-group search-input-group">
+                            <input type="text" name="search" class="form-control px-3 py-2"
+                                   placeholder="Search mobiles, fashion, home essentials, fitness..." />
+                            <button class="btn px-4" type="submit">
+                                <i class="bi bi-search"></i>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Right Controls -->
+                <div class="d-flex align-items-center gap-2 gap-md-3">
+
+                    @if (isAdmin)
+                    {
+                        <a asp-controller="Admin" asp-action="Index"
+                           class="btn btn-sm btn-danger rounded-pill px-3 shadow-sm fw-semibold">
+                            <i class="bi bi-shield-lock-fill me-1"></i>
+                            <span class="d-none d-sm-inline">Admin Console</span>
+                        </a>
+                    }
+
+                    @if (canDeliver)
+                    {
+                        <a asp-controller="Delivery" asp-action="Index"
+                           class="btn btn-sm btn-primary rounded-pill px-3 shadow-sm fw-semibold">
+                            <i class="bi bi-truck me-1"></i>
+                            <span class="d-none d-sm-inline">Delivery Hub</span>
+                        </a>
+                    }
+
+                    @if (canSell)
+                    {
+                        <a asp-controller="Catalog" asp-action="Create"
+                           class="btn btn-sm btn-primary-custom rounded-pill px-3 shadow-sm">
+                            <i class="bi bi-plus-circle-fill"></i>
+                            <span class="d-none d-sm-inline">Add Product</span>
+                        </a>
+                    }
+
+                    <!-- Smart Order Hub shortcut -->
+                    <a asp-controller="Microservices" asp-action="Index"
+                       class="btn btn-sm btn-outline-secondary d-none d-xl-inline-flex align-items-center gap-1 rounded-pill px-3">
+                        <i class="bi bi-grid-fill text-warning"></i> Order Hub
+                    </a>
+
+                    <!-- Cart Icon -->
+                    <a asp-controller="Cart" asp-action="Index"
+                       class="btn btn-light position-relative border rounded-circle p-2 text-dark" title="View Cart">
+                        <i class="bi bi-cart3 fs-5"></i>
+                        <span id="cartBadgeCount"
+                              class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger @(cartCount == 0 ? "d-none" : "")">
+                            @cartCount
+                        </span>
+                    </a>
+
+                    <!-- Notifications -->
+                    @if (isAuthenticated)
+                    {
+                        <div class="dropdown">
+                            <button class="btn btn-light position-relative border rounded-circle p-2 text-dark"
+                                    type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Notifications">
+                                <i class="bi bi-bell fs-5"></i>
+                                @if (unreadNotifs > 0)
+                                {
+                                    <span class="position-absolute top-0 start-100 translate-middle p-1 bg-danger border border-light rounded-circle">
+                                        <span class="visually-hidden">New alerts</span>
+                                    </span>
+                                }
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end shadow border-0 p-0" style="width: 320px;">
+                                <div class="p-3 border-bottom d-flex justify-content-between align-items-center"
+                                     style="background:#fff3ec;">
+                                    <h6 class="mb-0 fw-bold" style="color:#f26522;">
+                                        <i class="bi bi-bell-fill me-1"></i>Notifications
+                                    </h6>
+                                    <span class="badge rounded-pill" style="background:#f26522;">@unreadNotifs new</span>
+                                </div>
+                                <div class="overflow-auto" style="max-height: 280px;">
+                                    @if (!recentNotifs.Any())
+                                    {
+                                        <div class="text-center text-muted py-4 small">No notifications yet.</div>
+                                    }
+                                    @foreach (var n in recentNotifs.Take(5))
+                                    {
+                                        <li class="border-bottom">
+                                            <a class="dropdown-item py-2 px-3 small @(!n.IsRead ? "bg-light" : "")"
+                                               href="@(n.ActionUrl ?? "#")">
+                                                <div class="fw-bold text-dark">@n.Title</div>
+                                                <div class="text-muted text-truncate">@n.Message</div>
+                                                <small class="text-muted" style="font-size:0.7rem;">
+                                                    @n.CreatedAt.ToString("MMM dd, HH:mm")
+                                                </small>
+                                            </a>
+                                        </li>
+                                    }
+                                </div>
+                                <div class="p-2 text-center border-top">
+                                    <a asp-controller="Orders" asp-action="Index"
+                                       class="small text-decoration-none fw-semibold" style="color:#f26522;">
+                                        View Order History
+                                    </a>
+                                </div>
+                            </ul>
+                        </div>
+                    }
+
+                    <!-- User Dropdown -->
+                    @if (isAuthenticated)
+                    {
+                        var roleBadgeStyle = userRole switch
+                        {
+                            "Seller" => "background:#ecfdf5;color:#059669;",
+                            "Admin" => "background:#fef2f2;color:#dc2626;",
+                            "DeliveryAgent" => "background:#eff6ff;color:#1d4ed8;",
+                            _ => "background:#fff3ec;color:#f26522;"
+                        };
+
+                        <div class="dropdown">
+                            <button class="btn btn-light d-flex align-items-center gap-2 border rounded-pill px-2 py-1 shadow-sm"
+                                    type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <img src="@userAvatar" alt="@userName Avatar"
+                                     class="user-avatar-topbar"
+                                     onerror="this.src='/images/avatars/customer.svg'" />
+                                <div class="text-start d-none d-md-block pe-1">
+                                    <div class="small fw-bold text-dark lh-sm">@userName</div>
+                                    <span class="badge" style="@roleBadgeStyle font-size:0.65rem;">@userRole</span>
+                                </div>
+                                <i class="bi bi-chevron-down small text-muted"></i>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-2" style="min-width: 240px;">
+                                <li class="px-3 py-2 border-bottom d-flex align-items-center gap-2" style="background:#fff3ec;">
+                                    <img src="@userAvatar" alt="@userName" class="rounded-circle border border-warning"
+                                         style="width:40px;height:40px;object-fit:cover;"
+                                         onerror="this.src='/images/avatars/customer.svg'" />
+                                    <div class="overflow-hidden">
+                                        <div class="fw-bold text-dark text-truncate">@userName</div>
+                                        <div class="small text-muted text-truncate">@userEmail</div>
+                                        <span class="badge" style="@roleBadgeStyle font-size:0.65rem;">@userRole Account</span>
+                                    </div>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item py-2" asp-controller="Account" asp-action="Profile">
+                                        <i class="bi bi-person me-2" style="color:#f26522;"></i>My Profile
+                                    </a>
+                                </li>
+                                @if (isAdmin)
+                                {
+                                    <li>
+                                        <a class="dropdown-item py-2 fw-semibold text-danger" asp-controller="Admin" asp-action="Index">
+                                            <i class="bi bi-shield-lock-fill me-2"></i>Admin Console
+                                        </a>
+                                    </li>
+                                }
+                                @if (canDeliver)
+                                {
+                                    <li>
+                                        <a class="dropdown-item py-2 fw-semibold text-primary" asp-controller="Delivery" asp-action="Index">
+                                            <i class="bi bi-truck me-2"></i>Delivery Agent Hub
+                                        </a>
+                                    </li>
+                                }
+                                @if (canSell)
+                                {
+                                    <li>
+                                        <a class="dropdown-item py-2 fw-semibold" asp-controller="Catalog" asp-action="Create">
+                                            <i class="bi bi-plus-square-fill me-2 text-success"></i>Add New Product
+                                        </a>
+                                    </li>
+                                }
+                                <li>
+                                    <a class="dropdown-item py-2" asp-controller="Catalog" asp-action="Availability">
+                                        <i class="bi bi-clipboard2-data me-2 text-primary"></i>Stock Availability
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item py-2" asp-controller="Orders" asp-action="Index">
+                                        <i class="bi bi-bag-check me-2 text-success"></i>My Orders &amp; Tracking
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item py-2" asp-controller="Microservices" asp-action="Index">
+                                        <i class="bi bi-grid me-2 text-warning"></i>Smart Order Hub
+                                    </a>
+                                </li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="dropdown-item py-2 text-danger">
+                                            <i class="bi bi-box-arrow-right me-2"></i>Sign Out
+                                        </button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="d-flex align-items-center gap-2">
+                            <a asp-controller="Account" asp-action="Login" class="btn btn-outline-custom btn-sm">
+                                <i class="bi bi-box-arrow-in-right me-1"></i>Sign In
+                            </a>
+                            <a asp-controller="Account" asp-action="Register" class="btn btn-primary-custom btn-sm shadow-sm">
+                                <i class="bi bi-person-plus me-1"></i>Sign Up
+                            </a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Secondary Nav -->
+        <nav class="secondary-nav py-1 px-3 px-lg-5">
+            <div class="container-fluid d-flex flex-wrap align-items-center justify-content-between gap-1">
+                <ul class="nav small">
+                    <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index">Home</a></li>
+                    <li class="nav-item"><a class="nav-link" asp-controller="Catalog" asp-action="Index">All Products</a></li>
+                    @foreach (var cat in navCategories)
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Catalog" asp-action="Index" asp-route-categoryId="@cat.Id">@cat.Name</a>
+                        </li>
+                    }
+                    <li class="nav-item">
+                        <a class="nav-link deals-link" asp-controller="Catalog" asp-action="Index" asp-route-search="Pro">
+                            <i class="bi bi-fire me-1"></i>Maha Deals
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="Catalog" asp-action="Availability">
+                            <i class="bi bi-clipboard2-check me-1" style="color:#f26522;"></i>Stock Availability
+                        </a>
+                    </li>
+                    @if (canSell)
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link fw-bold text-success" asp-controller="Catalog" asp-action="Create">
+                                <i class="bi bi-shop me-1"></i>Seller: Add Product
+                            </a>
+                        </li>
+                    }
+                    @if (canDeliver)
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link fw-bold text-primary" asp-controller="Delivery" asp-action="Index">
+                                <i class="bi bi-truck me-1"></i>Delivery Hub
+                            </a>
+                        </li>
+                    }
+                    @if (isAdmin)
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link fw-bold text-danger" asp-controller="Admin" asp-action="Index">
+                                <i class="bi bi-shield-lock me-1"></i>Admin Panel
+                            </a>
+                        </li>
+                    }
+                </ul>
+                <div class="small text-muted d-none d-md-flex align-items-center gap-2">
+                    <i class="bi bi-truck" style="color:#f26522;"></i>
+                    <span>Pan-India Delivery &bull; UPI / COD / Card &bull; 7-Day Easy Returns</span>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Flash Toast Alerts -->
+    <div class="container mt-3 no-print">
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+                <i class="bi bi-check-circle-fill me-2"></i> @TempData["SuccessMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i> @TempData["ErrorMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+        @if (TempData["InfoMessage"] != null)
+        {
+            <div class="alert alert-info alert-dismissible fade show shadow-sm" role="alert">
+                <i class="bi bi-info-circle-fill me-2"></i> @TempData["InfoMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+    </div>
+
+    <!-- Main Content -->
+    <main role="main" class="flex-grow-1 pb-4">
+        @RenderBody()
+    </main>
+
+    <!-- ═══ Footer ═══ -->
+    <footer class="indian-footer pt-5 pb-3 mt-auto no-print">
+        <div class="container">
+            <div class="row g-4 mb-4">
+
+                <!-- Brand column -->
+                <div class="col-lg-4 col-md-6">
+                    <div class="footer-brand mb-3 d-inline-block">
+                        <img src="~/images/Novamart3.webp" alt="NovaMart" height="48" />
+                    </div>
+                    <p class="small mb-3" style="color:#9cb4c5;">
+                        NovaMart – India's trusted online shopping destination for electronics, fashion,
+                        home decor, and fitness gear. Delivered fast, right to your doorstep.
+                    </p>
+                    <div class="d-flex flex-wrap gap-2">
+                        <span class="payment-badge"><i class="bi bi-phone"></i> UPI / GPay</span>
+                        <span class="payment-badge"><i class="bi bi-credit-card"></i> RuPay</span>
+                        <span class="payment-badge"><i class="bi bi-bank"></i> NetBanking</span>
+                        <span class="payment-badge"><i class="bi bi-cash-stack"></i> COD</span>
+                    </div>
+                </div>
+
+                <!-- Shop Categories -->
+                <div class="col-lg-2 col-md-6">
+                    <h6>Shop Categories</h6>
+                    <ul class="list-unstyled small d-flex flex-column gap-2" style="color:#9cb4c5;">
+                        @foreach (var cat in navCategories)
+                        {
+                            <li><a asp-controller="Catalog" asp-action="Index" asp-route-categoryId="@cat.Id">@cat.Name</a></li>
+                        }
+                    </ul>
+                </div>
+
+                <!-- Quick Links -->
+                <div class="col-lg-3 col-md-6">
+                    <h6>Quick Links</h6>
+                    <ul class="list-unstyled small d-flex flex-column gap-2" style="color:#9cb4c5;">
+                        <li><i class="bi bi-check2 me-1" style="color:#f26522;"></i>Pan-India Express Delivery</li>
+                        <li><i class="bi bi-check2 me-1" style="color:#f26522;"></i>7-Day Easy Returns</li>
+                        <li><i class="bi bi-check2 me-1" style="color:#f26522;"></i>100% Genuine Products</li>
+                        <li><i class="bi bi-check2 me-1" style="color:#f26522;"></i>Instant UPI Refunds</li>
+                        <li>
+                            <a asp-controller="Microservices" asp-action="Index"
+                               class="fw-bold" style="color:#f26522;">
+                                <i class="bi bi-arrow-right"></i> Smart Order Hub
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Contact -->
+                <div class="col-lg-3 col-md-6">
+                    <h6>Customer Care</h6>
+                    <p class="small mb-2" style="color:#9cb4c5;">
+                        <i class="bi bi-geo-alt-fill text-danger me-2"></i>
+                        Unit 12, BKC Tower, Bandra Kurla Complex,<br>Mumbai, Maharashtra – 400 051
+                    </p>
+                    <p class="small mb-2" style="color:#9cb4c5;">
+                        <i class="bi bi-telephone-fill text-success me-2"></i>
+                        Toll Free: 1800-123-NOVA (24×7)
+                    </p>
+                    <p class="small mb-3" style="color:#9cb4c5;">
+                        <i class="bi bi-envelope-fill text-info me-2"></i>
+                        support@novamart.com
+                    </p>
+                    <div class="small" style="color:#9cb4c5;">
+                        <i class="bi bi-truck me-1 text-warning"></i>Delivered by BlueDart &amp; Delhivery
+                    </div>
+                </div>
+            </div>
+
+            <div class="border-top pt-3 mt-2 d-flex flex-column flex-md-row justify-content-between align-items-center gap-2 small"
+                 style="border-color:#1e3a52 !important; color:#6b8fa6;">
+                <div>&copy; 2026 NovaMart India Shopping Platform. All Rights Reserved.</div>
+                <div class="d-flex gap-3">
+                    <a asp-controller="Home" asp-action="Privacy">Privacy Policy</a>
+                    <span>&bull;</span>
+                    <a asp-controller="Microservices" asp-action="Index">Order Hub</a>
+                    <span>&bull;</span>
+                    <a asp-controller="Orders" asp-action="Index">Track Order</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    <!-- Live Clock Script -->
+    <script>
+        (function () {
+            var months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+            var days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+            function updateClock() {
+                var now = new Date();
+                var hh = String(now.getHours()).padStart(2, '0');
+                var mm = String(now.getMinutes()).padStart(2, '0');
+                var ss = String(now.getSeconds()).padStart(2, '0');
+                var clk = document.getElementById('clockDisplay');
+                var dt = document.getElementById('dateDisplay');
+                if (clk) clk.textContent = hh + ':' + mm + ':' + ss;
+                if (dt) dt.textContent = days[now.getDay()] + ', ' + now.getDate() + ' ' + months[now.getMonth()] + ' ' + now.getFullYear();
+            }
+            updateClock();
+            setInterval(updateClock, 1000);
+        })();
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

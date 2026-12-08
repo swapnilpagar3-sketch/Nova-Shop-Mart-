@@ -1,0 +1,332 @@
+@using EcommercePlatform.Services.InventoryService.Models
+@using EcommercePlatform.Services.OrderService.Models
+@using EcommercePlatform.Services.ProductService.Models
+@using EcommercePlatform.Services.ShippingService.Models
+@using EcommercePlatform.Services.UserService.Models
+@{
+    ViewData["Title"] = "Admin Control Console – NovaMart";
+    var users = ViewBag.Users as List<User> ?? new List<User>();
+    var orders = ViewBag.Orders as List<Order> ?? new List<Order>();
+    var shipmentsMap = ViewBag.ShipmentsMap as Dictionary<int, Shipment> ?? new Dictionary<int, Shipment>();
+    var products = ViewBag.Products as List<Product> ?? new List<Product>();
+    var inventoryMap = ViewBag.InventoryMap as Dictionary<int, InventoryItem> ?? new Dictionary<int, InventoryItem>();
+    var returns = ViewBag.ReturnRequests as List<ReturnRequest> ?? new List<ReturnRequest>();
+
+    decimal totalRevenue = ViewBag.TotalRevenue ?? 0m;
+    int totalOrders = ViewBag.TotalOrders ?? 0;
+    int pendingReturns = ViewBag.PendingReturns ?? 0;
+    int totalUsers = ViewBag.TotalUsers ?? 0;
+    int lowStockCount = ViewBag.LowStockCount ?? 0;
+}
+
+<div class="container py-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <h2 class="fw-bold mb-1">
+                <i class="bi bi-shield-lock-fill text-danger me-2"></i>NovaMart Admin Control Console
+            </h2>
+            <p class="text-muted small mb-0">Manage orders, delivery schedules, product returns, user roles &amp; catalog</p>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+            <a asp-controller="Catalog" asp-action="Create" class="btn btn-primary-custom btn-sm rounded-pill px-3">
+                <i class="bi bi-plus-circle-fill me-1"></i>Add Product
+            </a>
+            <a asp-controller="Catalog" asp-action="Availability" class="btn btn-outline-custom btn-sm rounded-pill px-3">
+                <i class="bi bi-clipboard2-data me-1"></i>Stock List
+            </a>
+            <a asp-controller="Delivery" asp-action="Index" class="btn btn-outline-primary btn-sm rounded-pill px-3">
+                <i class="bi bi-truck me-1"></i>Delivery Hub
+            </a>
+        </div>
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3 h-100" style="background:#fff8f4;">
+                <div class="small text-muted fw-semibold">Net Revenue</div>
+                <div class="fs-3 fw-bold" style="color:#f26522;">₹@totalRevenue.ToString("N0")</div>
+                <small class="text-muted">@totalOrders total orders</small>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
+                <div class="small text-muted fw-semibold">Pending Returns</div>
+                <div class="fs-3 fw-bold text-warning">@pendingReturns</div>
+                <small class="text-muted">@returns.Count total return requests</small>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
+                <div class="small text-muted fw-semibold">Registered Users</div>
+                <div class="fs-3 fw-bold text-primary">@totalUsers</div>
+                <small class="text-muted">Customers, Sellers &amp; Agents</small>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
+                <div class="small text-muted fw-semibold">Low Stock Products</div>
+                <div class="fs-3 fw-bold @(lowStockCount > 0 ? "text-danger" : "text-success")">@lowStockCount</div>
+                <small class="text-muted">@products.Count total catalog items</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabs -->
+    <ul class="nav nav-pills mb-4 gap-2" id="adminTabs" role="tablist">
+        <li class="nav-item">
+            <button class="nav-link active fw-semibold rounded-pill" data-bs-toggle="pill" data-bs-target="#tab-orders" type="button">
+                <i class="bi bi-box-seam me-1"></i>Orders &amp; Delivery Dates (@orders.Count)
+            </button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link fw-semibold rounded-pill" data-bs-toggle="pill" data-bs-target="#tab-returns" type="button">
+                <i class="bi bi-arrow-return-left me-1"></i>Return Requests (@returns.Count)
+            </button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link fw-semibold rounded-pill" data-bs-toggle="pill" data-bs-target="#tab-users" type="button">
+                <i class="bi bi-people-fill me-1"></i>Users &amp; Roles (@users.Count)
+            </button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link fw-semibold rounded-pill" data-bs-toggle="pill" data-bs-target="#tab-products" type="button">
+                <i class="bi bi-tags-fill me-1"></i>Products (@products.Count)
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content">
+        <!-- Orders & Delivery Schedule Tab -->
+        <div class="tab-pane fade show active" id="tab-orders">
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead style="background:#fff3ec;">
+                            <tr>
+                                <th class="ps-4">Order #</th>
+                                <th>Customer</th>
+                                <th>Total</th>
+                                <th>Status</th>
+                                <th>Scheduled Delivery Date</th>
+                                <th class="pe-4 text-end">Update Delivery Status &amp; Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var o in orders)
+                            {
+                                shipmentsMap.TryGetValue(o.Id, out var ship);
+                                <tr>
+                                    <td class="ps-4">
+                                        <a asp-controller="Orders" asp-action="Details" asp-route-id="@o.Id" class="fw-bold text-decoration-none" style="color:#f26522;">
+                                            #@o.OrderNumber
+                                        </a>
+                                        <div class="small text-muted">@o.CreatedAt.ToString("dd MMM yyyy")</div>
+                                    </td>
+                                    <td>
+                                        <div class="fw-semibold">@o.CustomerName</div>
+                                        <div class="small text-muted">@o.City – @o.PostalCode</div>
+                                    </td>
+                                    <td class="fw-bold">₹@o.TotalAmount.ToString("N2")</td>
+                                    <td>
+                                        <span class="badge bg-dark rounded-pill">@o.Status</span>
+                                        <div class="small text-muted">@o.PaymentStatus</div>
+                                    </td>
+                                    <td>
+                                        @(ship != null ? ship.EstimatedDelivery.ToString("dd MMM yyyy") : "N/A")
+                                    </td>
+                                    <td class="pe-4 text-end">
+                                        @if (ship != null && o.Status != "Cancelled" && o.Status != "Refunded" && o.Status != "Returned")
+                                        {
+                                            <form asp-action="UpdateOrderDelivery" method="post" class="d-inline-flex gap-1 align-items-center flex-wrap justify-content-end">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="orderId" value="@o.Id" />
+                                                <select name="shipmentStatus" class="form-select form-select-sm" style="width:130px;">
+                                                    <option value="Packed" selected="@(ship.Status == "Packed")">Packed</option>
+                                                    <option value="Dispatched" selected="@(ship.Status == "Dispatched")">Dispatched</option>
+                                                    <option value="InTransit" selected="@(ship.Status == "InTransit")">InTransit</option>
+                                                    <option value="OutForDelivery" selected="@(ship.Status == "OutForDelivery")">OutForDelivery</option>
+                                                    <option value="Delivered" selected="@(ship.Status == "Delivered")">Delivered</option>
+                                                </select>
+                                                <input type="date" name="deliveryDate" value="@ship.EstimatedDelivery.ToString("yyyy-MM-dd")" class="form-control form-control-sm" style="width:135px;" />
+                                                <button type="submit" class="btn btn-sm btn-primary-custom">Update</button>
+                                            </form>
+                                        }
+                                        else
+                                        {
+                                            <a asp-controller="Orders" asp-action="Details" asp-route-id="@o.Id" class="btn btn-sm btn-outline-secondary rounded-pill">View</a>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Returns Tab -->
+        <div class="tab-pane fade" id="tab-returns">
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                @if (!returns.Any())
+                {
+                    <div class="text-center py-5 text-muted">No product return requests yet.</div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead style="background:#fff3ec;">
+                                <tr>
+                                    <th class="ps-4">Order #</th>
+                                    <th>Customer</th>
+                                    <th>Reason &amp; Notes</th>
+                                    <th>Refund Amt</th>
+                                    <th>Status</th>
+                                    <th class="pe-4 text-end">Admin Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var r in returns)
+                                {
+                                    <tr>
+                                        <td class="ps-4 fw-bold">
+                                            <a asp-controller="Orders" asp-action="Details" asp-route-id="@r.OrderId" class="text-decoration-none" style="color:#f26522;">
+                                                #@r.OrderNumber
+                                            </a>
+                                            <div class="small text-muted">@r.RequestedAt.ToString("dd MMM yyyy")</div>
+                                        </td>
+                                        <td>@r.CustomerName</td>
+                                        <td>
+                                            <div class="fw-semibold small">@r.Reason</div>
+                                            @if (!string.IsNullOrWhiteSpace(r.Comments))
+                                            {
+                                                <div class="small text-muted">@r.Comments</div>
+                                            }
+                                            <span class="badge bg-light text-dark border">@r.ResolutionType</span>
+                                        </td>
+                                        <td class="fw-bold">₹@r.RefundAmount.ToString("N2")</td>
+                                        <td><span class="badge bg-dark rounded-pill">@r.Status</span></td>
+                                        <td class="pe-4 text-end">
+                                            @if (r.Status != "Completed" && r.Status != "Rejected")
+                                            {
+                                                <div class="d-inline-flex gap-2">
+                                                    <form asp-action="ApproveReturn" method="post">
+                                                        @Html.AntiForgeryToken()
+                                                        <input type="hidden" name="returnRequestId" value="@r.Id" />
+                                                        <button type="submit" class="btn btn-sm btn-success rounded-pill px-3">
+                                                            <i class="bi bi-check-circle-fill me-1"></i>Approve &amp; Refund
+                                                        </button>
+                                                    </form>
+                                                    <form asp-action="RejectReturn" method="post">
+                                                        @Html.AntiForgeryToken()
+                                                        <input type="hidden" name="returnRequestId" value="@r.Id" />
+                                                        <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-3">
+                                                            Reject
+                                                        </button>
+                                                    </form>
+                                                </div>
+                                            }
+                                            else
+                                            {
+                                                <span class="small text-muted">@(r.AdminNotes ?? r.Status)</span>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- Users & Roles Tab -->
+        <div class="tab-pane fade" id="tab-users">
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead style="background:#fff3ec;">
+                            <tr>
+                                <th class="ps-4">User</th>
+                                <th>Email</th>
+                                <th>City</th>
+                                <th>Current Role</th>
+                                <th class="pe-4 text-end">Change Role</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var u in users)
+                            {
+                                <tr>
+                                    <td class="ps-4">
+                                        <div class="d-flex align-items-center gap-2">
+                                            <img src="@u.AvatarUrl" alt="@u.FullName" class="rounded-circle border" style="width:36px;height:36px;object-fit:cover;" onerror="this.src='/images/avatars/customer.svg'" />
+                                            <span class="fw-semibold">@u.FullName</span>
+                                        </div>
+                                    </td>
+                                    <td class="small">@u.Email</td>
+                                    <td class="small text-muted">@(u.City ?? "-")</td>
+                                    <td><span class="badge bg-dark rounded-pill">@u.Role</span></td>
+                                    <td class="pe-4 text-end">
+                                        <form asp-action="UpdateUserRole" method="post" class="d-inline-flex gap-2 align-items-center">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="userId" value="@u.Id" />
+                                            <select name="role" class="form-select form-select-sm" style="width:150px;">
+                                                <option value="Customer" selected="@(u.Role == "Customer")">Customer</option>
+                                                <option value="Seller" selected="@(u.Role == "Seller")">Seller</option>
+                                                <option value="DeliveryAgent" selected="@(u.Role == "DeliveryAgent")">Delivery Agent</option>
+                                                <option value="Admin" selected="@(u.Role == "Admin")">Admin</option>
+                                            </select>
+                                            <button type="submit" class="btn btn-sm btn-primary-custom">Save</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Products Tab -->
+        <div class="tab-pane fade" id="tab-products">
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead style="background:#fff3ec;">
+                            <tr>
+                                <th class="ps-4">Product</th>
+                                <th>Category</th>
+                                <th>Price</th>
+                                <th>Stock</th>
+                                <th class="pe-4 text-end">Manage</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var p in products)
+                            {
+                                inventoryMap.TryGetValue(p.Id, out var inv);
+                                <tr>
+                                    <td class="ps-4">
+                                        <div class="fw-bold">@p.Name</div>
+                                        <small class="text-muted">@p.Brand</small>
+                                    </td>
+                                    <td>@(p.Category?.Name ?? "General")</td>
+                                    <td class="fw-bold" style="color:#f26522;">₹@p.Price.ToString("N2")</td>
+                                    <td><span class="badge bg-light text-dark border">@(inv?.AvailableStock ?? 0) units</span></td>
+                                    <td class="pe-4 text-end">
+                                        <a asp-controller="Catalog" asp-action="Edit" asp-route-id="@p.Id" class="btn btn-sm btn-outline-success rounded-pill px-3">
+                                            <i class="bi bi-pencil-square me-1"></i>Edit
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+

@@ -1,0 +1,187 @@
+@using EcommercePlatform.Services.CartService
+@using EcommercePlatform.Services.UserService.Models
+@{
+    ViewData["Title"] = "Checkout – NovaMart India";
+    var summary = ViewBag.CartSummary as CartSummaryDto ?? new CartSummaryDto();
+    var user = ViewBag.User as User;
+}
+
+<div class="container py-5">
+    <div class="mb-4">
+        <h2 class="fw-bold mb-1"><i class="bi bi-bag-check-fill me-2" style="color:#f26522;"></i>Secure Checkout</h2>
+        <p class="text-muted small mb-0">
+            Fast pan-India delivery &bull; 100% genuine guarantee &bull; Instant GST invoice on confirmation
+        </p>
+    </div>
+
+    <form asp-action="PlaceOrder" method="post">
+        @Html.AntiForgeryToken()
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+                    <h5 class="fw-bold mb-3">1. Delivery Address</h5>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Full Name</label>
+                            <input type="text" name="customerName" class="form-control" value="@user?.FullName" placeholder="Aarav Sharma" required />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Email</label>
+                            <input type="email" name="customerEmail" class="form-control" value="@user?.Email" placeholder="aarav@example.com" required />
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">House No, Building, Street Address</label>
+                            <input type="text" name="address" class="form-control" value="@user?.Address" placeholder="Flat 402, Lotus Residency, Andheri West" required />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">City / State</label>
+                            <input type="text" name="city" class="form-control" value="@user?.City" placeholder="Mumbai, Maharashtra" required />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">PIN Code</label>
+                            <input type="text" name="postalCode" class="form-control" value="@user?.PostalCode" placeholder="400051" required />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+                    <h5 class="fw-bold mb-3">2. Choose Delivery Date</h5>
+                    <div class="row g-3 align-items-end">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold">Quick Delivery Slot</label>
+                            <div class="d-flex flex-wrap gap-2">
+                                <button type="button" class="btn btn-sm btn-outline-custom slot-btn" data-days="0">
+                                    Same Day (@DateTime.Now.ToString("dd MMM"))
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-custom slot-btn" data-days="1">
+                                    Tomorrow (@DateTime.Now.AddDays(1).ToString("dd MMM"))
+                                </button>
+                                <button type="button" class="btn btn-sm btn-primary-custom slot-btn" data-days="3">
+                                    Standard (@DateTime.Now.AddDays(3).ToString("dd MMM"))
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold">Preferred Delivery Date</label>
+                            <input type="date" name="preferredDeliveryDate" id="preferredDeliveryDate"
+                                   class="form-control"
+                                   min="@DateTime.Now.ToString("yyyy-MM-dd")"
+                                   max="@DateTime.Now.AddDays(14).ToString("yyyy-MM-dd")"
+                                   value="@DateTime.Now.AddDays(3).ToString("yyyy-MM-dd")" required />
+                        </div>
+                    </div>
+                    <small class="text-muted d-block mt-2">
+                        <i class="bi bi-calendar-check me-1" style="color:#f26522;"></i>
+                        Your order will be delivered and status updated automatically as per your selected date.
+                    </small>
+                </div>
+
+                <div class="card border-0 shadow-sm rounded-4 p-4">
+                    <h5 class="fw-bold mb-3">3. Payment Options</h5>
+                    <div class="row g-3">
+                        <div class="col-sm-6">
+                            <div class="form-check border rounded-3 p-3 h-100" style="background:#fff8f4;">
+                                <input class="form-check-input" type="radio" name="paymentMethod" value="UPI" id="pmUpi" checked />
+                                <label class="form-check-label fw-semibold" for="pmUpi">
+                                    <i class="bi bi-phone me-1" style="color:#f26522;"></i>UPI (GPay / PhonePe / Paytm)
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="form-check border rounded-3 p-3 h-100">
+                                <input class="form-check-input" type="radio" name="paymentMethod" value="COD" id="pmCod" />
+                                <label class="form-check-label fw-semibold" for="pmCod">
+                                    <i class="bi bi-cash-stack me-1 text-success"></i>Cash on Delivery (COD)
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="form-check border rounded-3 p-3 h-100">
+                                <input class="form-check-input" type="radio" name="paymentMethod" value="CreditCard" id="pmCard" />
+                                <label class="form-check-label fw-semibold" for="pmCard">
+                                    <i class="bi bi-credit-card me-1 text-primary"></i>RuPay / Credit / Debit Card
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="form-check border rounded-3 p-3 h-100">
+                                <input class="form-check-input" type="radio" name="paymentMethod" value="NetBanking" id="pmNet" />
+                                <label class="form-check-label fw-semibold" for="pmNet">
+                                    <i class="bi bi-bank me-1 text-info"></i>NetBanking (SBI / HDFC / ICICI)
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="card border-0 shadow-sm rounded-4 p-4">
+                    <h5 class="fw-bold mb-3">Order Summary (@summary.TotalQuantity items)</h5>
+                    <ul class="list-group list-group-flush mb-3">
+                        @foreach (var item in summary.Items)
+                        {
+                            <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                <div>
+                                    <div class="fw-semibold small">@item.ProductName</div>
+                                    <small class="text-muted">Qty: @item.Quantity &times; ₹@item.UnitPrice.ToString("N2")</small>
+                                </div>
+                                <span class="fw-bold">₹@item.TotalPrice.ToString("N2")</span>
+                            </li>
+                        }
+                    </ul>
+
+                    <div class="d-flex justify-content-between mb-2 small">
+                        <span class="text-muted">Subtotal (MRP)</span>
+                        <span>₹@summary.Subtotal.ToString("N2")</span>
+                    </div>
+                    @if (summary.DiscountAmount > 0)
+                    {
+                        <div class="d-flex justify-content-between mb-2 small text-success">
+                            <span>Promo Discount (@summary.AppliedCoupon)</span>
+                            <span>-₹@summary.DiscountAmount.ToString("N2")</span>
+                        </div>
+                    }
+                    <div class="d-flex justify-content-between mb-3 small">
+                        <span class="text-muted">Delivery Charges</span>
+                        <span class="@(summary.ShippingFee == 0 ? "text-success fw-bold" : "")">
+                            @(summary.ShippingFee == 0 ? "FREE" : $"₹{summary.ShippingFee:N2}")
+                        </span>
+                    </div>
+                    <hr />
+                    <div class="d-flex justify-content-between mb-4">
+                        <span class="fs-5 fw-bold">Total Payable</span>
+                        <span class="fs-5 fw-bold" style="color:#f26522;">₹@summary.Total.ToString("N2")</span>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary-custom btn-lg w-100 justify-content-center rounded-pill shadow-sm">
+                        <i class="bi bi-lock-fill me-1"></i>Confirm &amp; Pay ₹@summary.Total.ToString("N2")
+                    </button>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        document.querySelectorAll('.slot-btn').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var days = parseInt(this.getAttribute('data-days'), 10);
+                var dt = new Date();
+                dt.setDate(dt.getDate() + days);
+                var yyyy = dt.getFullYear();
+                var mm = String(dt.getMonth() + 1).padStart(2, '0');
+                var dd = String(dt.getDate()).padStart(2, '0');
+                document.getElementById('preferredDeliveryDate').value = yyyy + '-' + mm + '-' + dd;
+
+                document.querySelectorAll('.slot-btn').forEach(function (b) {
+                    b.classList.remove('btn-primary-custom');
+                    b.classList.add('btn-outline-custom');
+                });
+                this.classList.remove('btn-outline-custom');
+                this.classList.add('btn-primary-custom');
+            });
+        });
+    </script>
+}

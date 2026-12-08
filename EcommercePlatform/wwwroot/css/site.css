@@ -1,0 +1,457 @@
+/* =====================================================
+   NovaMart India – Site CSS  (Indian Shopping Theme)
+   Primary: #f26522 (NovaMart Orange)
+   Dark:    #0f2537 (NovaMart Navy)
+===================================================== */
+
+:root {
+  --primary:        #f26522;
+  --primary-hover:  #d9531a;
+  --primary-light:  #fff3ec;
+  --navy:           #0f2537;
+  --accent:         #e63946;
+  --success:        #22c55e;
+  --warning:        #f59e0b;
+  --bg-main:        #f5f5f5;
+  --card-bg:        #ffffff;
+  --border-color:   #e0e0e0;
+  --text-main:      #212121;
+  --text-muted:     #757575;
+}
+
+/* ── Base ── */
+body {
+  font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', sans-serif;
+  background-color: var(--bg-main);
+  color: var(--text-main);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── Top Announcement Bar ── */
+.top-announcement-bar {
+  background: linear-gradient(90deg, #0f2537 0%, #1a3a52 60%, #0f2537 100%);
+  color: #e0f2fe;
+  font-size: 0.82rem;
+}
+
+.top-announcement-bar a {
+  color: #fbbf24;
+  text-decoration: none;
+}
+
+.clock-box {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  color: #bae6fd;
+  letter-spacing: 0.03em;
+}
+.clock-time {
+  font-weight: 700;
+  color: #fde68a;
+  font-variant-numeric: tabular-nums;
+}
+.clock-date {
+  color: #93c5fd;
+}
+
+/* ── Main Navbar ── */
+.main-navbar {
+  background: #ffffff;
+  border-bottom: 2px solid #f26522;
+  box-shadow: 0 2px 8px rgba(242,101,34,0.10);
+}
+
+.brand-logo-img {
+  height: 52px;
+  width: auto;
+  object-fit: contain;
+}
+
+/* ── Search Bar ── */
+.search-input-group {
+  border-radius: 50rem;
+  overflow: hidden;
+  border: 2px solid #f26522;
+  transition: all 0.2s ease;
+}
+.search-input-group:focus-within {
+  border-color: #d9531a;
+  box-shadow: 0 0 0 3px rgba(242,101,34,0.18);
+}
+.search-input-group .form-control {
+  border: none;
+  box-shadow: none;
+  font-size: 0.95rem;
+}
+.search-input-group .btn {
+  background: var(--primary);
+  color: #fff;
+  border: none;
+  font-weight: 600;
+}
+.search-input-group .btn:hover {
+  background: var(--primary-hover);
+}
+
+/* ── User Avatar ── */
+.user-avatar-topbar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--primary);
+  box-shadow: 0 2px 5px rgba(0,0,0,0.12);
+}
+
+/* ── Buttons ── */
+.btn-primary-custom {
+  background: linear-gradient(135deg, #f26522 0%, #d9531a 100%);
+  color: #ffffff;
+  border: none;
+  font-weight: 700;
+  padding: 0.6rem 1.3rem;
+  border-radius: 0.5rem;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.btn-primary-custom:hover {
+  background: linear-gradient(135deg, #d9531a 0%, #b8431b 100%);
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(242,101,34,0.4);
+  transform: translateY(-1px);
+}
+
+.btn-outline-custom {
+  border: 2px solid var(--primary);
+  color: var(--primary);
+  background: transparent;
+  font-weight: 700;
+  padding: 0.55rem 1.15rem;
+  border-radius: 0.5rem;
+  transition: all 0.2s ease;
+}
+.btn-outline-custom:hover {
+  background: var(--primary);
+  color: #ffffff;
+}
+
+/* ── Secondary Nav ── */
+.secondary-nav {
+  background: #fff8f4;
+  border-top: 1px solid #fde0cc;
+  border-bottom: 1px solid #fde0cc;
+}
+.secondary-nav .nav-link {
+  color: #333 !important;
+  font-weight: 600;
+  font-size: 0.88rem;
+  transition: color 0.15s;
+  padding: 0.3rem 0.7rem;
+}
+.secondary-nav .nav-link:hover,
+.secondary-nav .nav-link.active {
+  color: #f26522 !important;
+}
+.secondary-nav .nav-link.deals-link {
+  color: #e63946 !important;
+}
+
+/* ── Hero Banner ── */
+.hero-banner {
+  background: linear-gradient(135deg, #0f2537 0%, #1a3a52 55%, #f26522 100%);
+  border-radius: 1.25rem;
+  color: #ffffff;
+  position: relative;
+  overflow: hidden;
+}
+.hero-banner::before {
+  content: '';
+  position: absolute;
+  top: -40%;
+  right: -10%;
+  width: 420px;
+  height: 420px;
+  background: radial-gradient(circle, rgba(242,101,34,0.25) 0%, transparent 70%);
+  border-radius: 50%;
+}
+
+.india-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: linear-gradient(135deg, #FF9933, #ffffff, #138808);
+  color: #333;
+  font-weight: 800;
+  font-size: 0.75rem;
+  padding: 0.3rem 0.9rem;
+  border-radius: 50rem;
+  letter-spacing: 0.05em;
+}
+
+/* ── Product Cards ── */
+.product-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 0.75rem;
+  overflow: hidden;
+  transition: all 0.25s cubic-bezier(0.4,0,0.2,1);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.product-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 28px rgba(242,101,34,0.15);
+  border-color: #f26522;
+}
+.product-image-container {
+  height: 220px;
+  background: #fff7ed;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.product-image-container img {
+  max-height: 100%;
+  width: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+.product-card:hover .product-image-container img {
+  transform: scale(1.06);
+}
+
+.badge-featured {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  background: linear-gradient(135deg, #f26522 0%, #d9531a 100%);
+  color: #fff;
+  font-weight: 800;
+  font-size: 0.7rem;
+  padding: 0.28rem 0.65rem;
+  border-radius: 20px;
+  letter-spacing: 0.04em;
+  box-shadow: 0 2px 6px rgba(242,101,34,0.4);
+}
+
+.badge-stock {
+  font-size: 0.72rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 20px;
+  font-weight: 600;
+}
+
+/* ── Auth Cards ── */
+.auth-bg {
+  min-height: calc(100vh - 160px);
+  background: linear-gradient(135deg, #fff7ed 0%, #fde8d0 50%, #fff3ec 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2.5rem 1rem;
+}
+.auth-card {
+  background: #ffffff;
+  border-radius: 1.25rem;
+  box-shadow: 0 20px 40px -15px rgba(242,101,34,0.15);
+  border: 1px solid #fde0cc;
+  padding: 2.5rem;
+  width: 100%;
+  max-width: 540px;
+}
+
+/* ── Category Icon Circles ── */
+.cat-icon-circle {
+  width: 56px;
+  height: 56px;
+  background: #fff3ec;
+  color: #f26522;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  margin: 0 auto 10px;
+  transition: background 0.2s, color 0.2s;
+}
+.hover-card:hover .cat-icon-circle {
+  background: #f26522;
+  color: #fff;
+}
+.hover-card {
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.hover-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 20px rgba(242,101,34,0.15) !important;
+  border-color: #f26522 !important;
+}
+
+/* ── Trust Tiles (bottom of homepage) ── */
+.trust-tile {
+  background: #fff;
+  border: 1px solid #fde0cc;
+  border-radius: 0.75rem;
+  padding: 1.2rem 1rem;
+  text-align: center;
+  transition: box-shadow 0.2s;
+}
+.trust-tile:hover {
+  box-shadow: 0 6px 18px rgba(242,101,34,0.12);
+}
+.trust-tile i {
+  font-size: 2rem;
+  color: #f26522;
+  margin-bottom: 0.5rem;
+}
+
+/* ── Service Node Cards (Order Hub page) ── */
+.service-node-card {
+  border-radius: 1rem;
+  border: 1.5px solid var(--border-color);
+  background: #ffffff;
+  transition: all 0.2s ease;
+  position: relative;
+  overflow: hidden;
+}
+.service-node-card.healthy {
+  border-top: 4px solid var(--success);
+}
+.saga-timeline-item {
+  position: relative;
+  padding-left: 2rem;
+  padding-bottom: 1.5rem;
+  border-left: 2px solid #fde0cc;
+}
+.saga-timeline-item:last-child {
+  border-left-color: transparent;
+  padding-bottom: 0;
+}
+.saga-timeline-dot {
+  position: absolute;
+  left: -9px;
+  top: 0;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--primary);
+  border: 3px solid #fff;
+  box-shadow: 0 0 0 2px var(--primary);
+}
+
+/* ── Star Ratings ── */
+.star-rating i { color: #f59e0b; }
+
+/* ── Indian Footer ── */
+.indian-footer {
+  background: linear-gradient(180deg, #0f2537 0%, #081821 100%);
+  color: #cdd8e3;
+}
+.indian-footer h6 {
+  color: #f26522;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  font-size: 0.82rem;
+}
+.indian-footer a {
+  color: #9cb4c5;
+  text-decoration: none;
+  transition: color 0.15s;
+}
+.indian-footer a:hover { color: #f26522; }
+.indian-footer .footer-brand {
+  background: #fff;
+  border-radius: 10px;
+  padding: 8px 14px;
+  display: inline-block;
+}
+.indian-footer .payment-badge {
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 0.78rem;
+  color: #bae6fd;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+/* ── Role & Avatar Selector Cards ── */
+.role-option-card {
+  cursor: pointer;
+  border: 2px solid #e2e8f0;
+  border-radius: 0.75rem;
+  transition: all 0.2s ease;
+  background: #fff;
+}
+.role-option-card:hover {
+  border-color: #f26522;
+  background: #fff8f4;
+}
+.btn-check:checked + .role-option-card {
+  border-color: #f26522;
+  background: #fff3ec;
+  box-shadow: 0 4px 12px rgba(242, 101, 34, 0.18);
+}
+.avatar-option {
+  border: 2px solid #e2e8f0;
+  transition: transform 0.15s, border-color 0.15s;
+}
+.avatar-option.selected {
+  border: 3px solid #f26522 !important;
+  transform: scale(1.08);
+  box-shadow: 0 2px 8px rgba(242, 101, 34, 0.35);
+}
+
+/* ── Print Bill ── */
+#printableBill { display: none; }
+
+@media print {
+  .top-announcement-bar,
+  header.main-navbar,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+  body {
+    display: block !important;
+    min-height: auto !important;
+    height: auto !important;
+    background: #ffffff !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  main {
+    display: block !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  #printableBill {
+    display: block !important;
+    position: static !important;
+    width: 100% !important;
+    padding: 16px !important;
+    background: #ffffff !important;
+    font-family: Arial, sans-serif;
+    font-size: 13px;
+    color: #000;
+  }
+  #printableBill table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+  #printableBill th, #printableBill td { border: 1px solid #ccc; padding: 7px 10px; }
+  #printableBill th { background: #f26522 !important; color: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
+/* ── Custom Scrollbar ── */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-thumb { background: #fbbf24; border-radius: 4px; }

@@ -1,0 +1,424 @@
+@model EcommercePlatform.Services.OrderService.Models.Order
+@using EcommercePlatform.Services.OrderService.Models
+@using EcommercePlatform.Services.ShippingService.Models
+@{
+    ViewData["Title"] = $"Order #{Model.OrderNumber}";
+    var shipment = ViewBag.Shipment as Shipment;
+    var returnReq = ViewBag.ReturnRequest as ReturnRequest;
+    bool canCancel = Model.Status != "Cancelled" && Model.Status != "Refunded" && Model.Status != "Delivered" && Model.Status != "Returned" && Model.Status != "ReturnRequested" && Model.Status != "ReturnPickedUp";
+    bool canReturn = Model.Status == "Delivered" && returnReq == null;
+    bool canPrint = Model.Status == "Confirmed" || Model.Status == "Shipped" || Model.Status == "OutForDelivery" || Model.Status == "Delivered" || Model.Status == "ReturnRequested" || Model.Status == "Returned";
+    bool canManageDelivery = User.IsInRole("Admin") || User.IsInRole("DeliveryAgent");
+}
+
+<!-- ═══ PRINTABLE BILL (hidden on screen, shown on print) ═══ -->
+<div id="printableBill">
+    <div style="max-width:780px;margin:0 auto;padding:20px;border:1px solid #ddd;border-radius:8px;background:#fff;">
+        <div style="text-align:center;margin-bottom:16px;">
+            <img src="~/images/Novamart3.webp" alt="NovaMart" style="height:48px;margin-bottom:6px;" />
+            <div style="font-size:11px;color:#555;line-height:1.5;">
+                NovaMart India Private Limited &bull; Unit 12, BKC Tower, Bandra Kurla Complex, Mumbai – 400 051<br>
+                GSTIN: 27AAACN1234F1ZP &nbsp;|&nbsp; support@novamart.com &nbsp;|&nbsp; Toll-Free: 1800-123-NOVA
+            </div>
+            <hr style="border:none;border-top:2px solid #f26522;margin:12px 0;">
+            <div style="font-size:18px;font-weight:700;color:#0f2537;">TAX INVOICE</div>
+            <div style="font-size:11px;color:#555;">
+                Invoice No: INV-@Model.OrderNumber &nbsp;|&nbsp; Invoice Date: @Model.CreatedAt.ToString("dd MMM yyyy, hh:mm tt")
+            </div>
+        </div>
+
+        <table style="width:100%;border:none;margin-bottom:14px;font-size:12px;">
+            <tr>
+                <td style="border:none;padding:4px 0;vertical-align:top;width:55%;">
+                    <strong>Bill &amp; Ship To:</strong><br>
+                    <strong>@Model.CustomerName</strong><br>
+                    @Model.ShippingAddress<br>
+                    @Model.City – @Model.PostalCode<br>
+                    Email: @Model.CustomerEmail
+                </td>
+                <td style="border:none;padding:4px 0;vertical-align:top;text-align:right;width:45%;">
+                    <strong>Order Number:</strong> #@Model.OrderNumber<br>
+                    <strong>Order Status:</strong> @Model.Status<br>
+                    <strong>Payment Method:</strong> @Model.PaymentMethod (@Model.PaymentStatus)<br>
+                    @if (shipment != null)
+                    {
+                        <span><strong>Courier:</strong> @shipment.Carrier<br></span>
+                        <span><strong>Tracking ID:</strong> @shipment.TrackingNumber<br></span>
+                        <span><strong>Delivery Date:</strong> @shipment.EstimatedDelivery.ToString("dd MMM yyyy")</span>
+                    }
+                </td>
+            </tr>
+        </table>
+
+        <table style="width:100%;border-collapse:collapse;font-size:12px;">
+            <thead>
+                <tr style="background:#f26522;color:#fff;">
+                    <th style="border:1px solid #ddd;padding:8px;text-align:left;">#</th>
+                    <th style="border:1px solid #ddd;padding:8px;text-align:left;">Product Description</th>
+                    <th style="border:1px solid #ddd;padding:8px;text-align:right;">Unit Price</th>
+                    <th style="border:1px solid #ddd;padding:8px;text-align:center;">Qty</th>
+                    <th style="border:1px solid #ddd;padding:8px;text-align:right;">Amount</th>
+                </tr>
+            </thead>
+            <tbody>
+                @{ int idx = 1; }
+                @foreach (var item in Model.Items)
+                {
+                    <tr>
+                        <td style="border:1px solid #ddd;padding:8px;">@idx</td>
+                        <td style="border:1px solid #ddd;padding:8px;">@item.ProductName</td>
+                        <td style="border:1px solid #ddd;padding:8px;text-align:right;">₹@item.UnitPrice.ToString("N2")</td>
+                        <td style="border:1px solid #ddd;padding:8px;text-align:center;">@item.Quantity</td>
+                        <td style="border:1px solid #ddd;padding:8px;text-align:right;font-weight:bold;">₹@item.TotalPrice.ToString("N2")</td>
+                    </tr>
+                    idx++;
+                }
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="4" style="border:1px solid #ddd;padding:8px;text-align:right;"><strong>Subtotal (Incl. GST)</strong></td>
+                    <td style="border:1px solid #ddd;padding:8px;text-align:right;">₹@Model.SubTotal.ToString("N2")</td>
+                </tr>
+                @if (Model.DiscountAmount > 0)
+                {
+                    <tr>
+                        <td colspan="4" style="border:1px solid #ddd;padding:8px;text-align:right;color:green;"><strong>Promo Discount (@Model.CouponCode)</strong></td>
+                        <td style="border:1px solid #ddd;padding:8px;text-align:right;color:green;">-₹@Model.DiscountAmount.ToString("N2")</td>
+                    </tr>
+                }
+                <tr>
+                    <td colspan="4" style="border:1px solid #ddd;padding:8px;text-align:right;"><strong>Delivery Charges</strong></td>
+                    <td style="border:1px solid #ddd;padding:8px;text-align:right;">@(Model.ShippingFee == 0 ? "FREE" : $"₹{Model.ShippingFee:N2}")</td>
+                </tr>
+                <tr style="background:#fff3ec;">
+                    <td colspan="4" style="border:1px solid #ddd;padding:10px;text-align:right;font-weight:900;font-size:14px;color:#f26522;">GRAND TOTAL</td>
+                    <td style="border:1px solid #ddd;padding:10px;text-align:right;font-weight:900;font-size:14px;color:#f26522;">₹@Model.TotalAmount.ToString("N2")</td>
+                </tr>
+            </tfoot>
+        </table>
+
+        <div style="margin-top:18px;font-size:11px;color:#555;text-align:center;border-top:1px dashed #ccc;padding-top:12px;">
+            Thank you for shopping with <strong>NovaMart India</strong>! For assistance call <strong>1800-123-NOVA</strong> or email <strong>support@novamart.com</strong><br>
+            <em>This is a computer-generated tax invoice and does not require a physical signature.</em>
+        </div>
+    </div>
+</div>
+
+<!-- ═══ MAIN SCREEN VIEW ═══ -->
+<div class="container py-5 no-print">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <a asp-action="Index" class="text-decoration-none small fw-semibold" style="color:#f26522;">
+                <i class="bi bi-arrow-left me-1"></i>Back to Orders
+            </a>
+            <h2 class="fw-bold mt-1 mb-0">Order #@Model.OrderNumber</h2>
+            <small class="text-muted">Placed on @Model.CreatedAt.ToString("dd MMMM yyyy, HH:mm") IST</small>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+            @if (canPrint)
+            {
+                <a asp-action="Invoice" asp-route-id="@Model.Id" asp-route-autoPrint="true" target="_blank"
+                   class="btn btn-primary-custom rounded-pill px-4">
+                    <i class="bi bi-printer-fill me-1"></i>Print Invoice / Bill
+                </a>
+                <a asp-action="DownloadBill" asp-route-id="@Model.Id"
+                   class="btn btn-outline-custom rounded-pill px-4">
+                    <i class="bi bi-download me-1"></i>Download Bill
+                </a>
+            }
+            @if (canReturn)
+            {
+                <button type="button" class="btn btn-warning rounded-pill px-4 fw-semibold" data-bs-toggle="modal" data-bs-target="#returnOrderModal">
+                    <i class="bi bi-arrow-return-left me-1"></i>Return Product
+                </button>
+            }
+            @if (canCancel)
+            {
+                <form asp-action="Cancel" method="post"
+                      onsubmit="return confirm('Cancel this order and request an instant refund?');">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <button type="submit" class="btn btn-outline-danger rounded-pill px-4">
+                        <i class="bi bi-x-circle me-1"></i>Cancel &amp; Refund
+                    </button>
+                </form>
+            }
+            <a asp-controller="Microservices" asp-action="Index" class="btn btn-outline-secondary rounded-pill px-4">
+                <i class="bi bi-grid me-1"></i>Order Hub
+            </a>
+        </div>
+    </div>
+
+    @if (returnReq != null)
+    {
+        <div class="alert alert-warning border-0 shadow-sm rounded-4 p-4 mb-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div>
+                    <h5 class="fw-bold mb-1">
+                        <i class="bi bi-arrow-return-left me-2"></i>Return Request Status: <span class="badge bg-dark rounded-pill">@returnReq.Status</span>
+                    </h5>
+                    <div class="small">
+                        <strong>Reason:</strong> @returnReq.Reason &bull;
+                        <strong>Resolution:</strong> @returnReq.ResolutionType &bull;
+                        <strong>Amount:</strong> ₹@returnReq.RefundAmount.ToString("N2") &bull;
+                        <strong>Requested:</strong> @returnReq.RequestedAt.ToString("dd MMM yyyy")
+                    </div>
+                    @if (!string.IsNullOrWhiteSpace(returnReq.Comments))
+                    {
+                        <div class="small text-muted mt-1"><strong>Customer Note:</strong> @returnReq.Comments</div>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(returnReq.AdminNotes))
+                    {
+                        <div class="small text-dark mt-1"><strong>Resolution Note:</strong> @returnReq.AdminNotes</div>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <!-- Shipment Tracking -->
+            <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0">
+                        <i class="bi bi-truck me-2" style="color:#f26522;"></i>Live Shipment Tracking
+                    </h5>
+                    @if (shipment != null)
+                    {
+                        <span class="badge rounded-pill px-3 py-2" style="background:#fff3ec;color:#f26522;">
+                            @shipment.Carrier &bull; @shipment.TrackingNumber
+                        </span>
+                    }
+                </div>
+
+                @if (shipment != null)
+                {
+                    <div class="d-flex flex-wrap justify-content-between align-items-center bg-light rounded-3 p-3 mb-3 small gap-2">
+                        <div><strong>Delivery Status:</strong> <span class="badge bg-dark">@shipment.Status</span></div>
+                        <div><strong>Location:</strong> @shipment.CurrentLocation</div>
+                        <div>
+                            <strong>@(Model.Status == "Delivered" ? "Delivered Date:" : "Scheduled Delivery Date:")</strong>
+                            <span class="fw-bold" style="color:#f26522;">@shipment.EstimatedDelivery.ToString("dd MMM yyyy")</span>
+                        </div>
+                    </div>
+
+                    <div class="list-group list-group-flush mb-3">
+                        @foreach (var m in shipment.Milestones.OrderByDescending(x => x.Timestamp))
+                        {
+                            <div class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                                <div>
+                                    <i class="bi bi-check-circle-fill text-success me-2"></i>
+                                    <span class="fw-semibold">@m.Title</span>
+                                    <span class="text-muted small ms-2">(@m.Location)</span>
+                                </div>
+                                <small class="text-muted">@m.Timestamp.ToString("dd MMM, HH:mm")</small>
+                            </div>
+                        }
+                    </div>
+
+                    @if (canManageDelivery && shipment.Status != "Delivered" &&
+                         Model.Status != "Cancelled" && Model.Status != "Refunded" && Model.Status != "Returned")
+                    {
+                        <div class="d-flex flex-wrap gap-2">
+                            <form asp-action="AdvanceShipment" method="post">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="shipmentId" value="@shipment.Id" />
+                                <input type="hidden" name="orderId" value="@Model.Id" />
+                                <button type="submit" class="btn btn-sm btn-primary-custom rounded-pill px-4">
+                                    <i class="bi bi-fast-forward-fill me-1"></i>Advance Delivery Stage
+                                </button>
+                            </form>
+                            <a asp-controller="Delivery" asp-action="Index" class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                                <i class="bi bi-truck me-1"></i>Open Delivery Hub
+                            </a>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="alert alert-secondary mb-0 small">
+                        No active shipment (Order status: <strong>@Model.Status</strong>).
+                    </div>
+                }
+            </div>
+
+            <!-- Order Items -->
+            <div class="card border-0 shadow-sm rounded-4 p-4">
+                <h5 class="fw-bold mb-3">Ordered Items</h5>
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead class="bg-light">
+                            <tr>
+                                <th>Product</th>
+                                <th>Unit Price</th>
+                                <th>Qty</th>
+                                <th class="text-end">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.Items)
+                            {
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-3">
+                                            <img src="@item.ProductImage" alt="@item.ProductName"
+                                                 class="rounded bg-light p-1"
+                                                 style="width:48px;height:48px;object-fit:contain;" />
+                                            <span class="fw-semibold">@item.ProductName</span>
+                                        </div>
+                                    </td>
+                                    <td>₹@item.UnitPrice.ToString("N2")</td>
+                                    <td>@item.Quantity</td>
+                                    <td class="text-end fw-bold">₹@item.TotalPrice.ToString("N2")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <!-- Payment Summary -->
+            <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+                <h5 class="fw-bold mb-3">Price Details</h5>
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Order Status</span>
+                    <span class="badge bg-dark rounded-pill">@Model.Status</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Payment Status</span>
+                    <span class="badge bg-info text-dark rounded-pill">@Model.PaymentStatus</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Payment Method</span>
+                    <span class="fw-semibold">@Model.PaymentMethod</span>
+                </div>
+                @if (shipment != null)
+                {
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Delivery Date</span>
+                        <span class="fw-semibold" style="color:#f26522;">@shipment.EstimatedDelivery.ToString("dd MMM yyyy")</span>
+                    </div>
+                }
+                <hr />
+                <div class="d-flex justify-content-between mb-2 small">
+                    <span>Subtotal (MRP)</span>
+                    <span>₹@Model.SubTotal.ToString("N2")</span>
+                </div>
+                @if (Model.DiscountAmount > 0)
+                {
+                    <div class="d-flex justify-content-between mb-2 small text-success">
+                        <span>Discount (@Model.CouponCode)</span>
+                        <span>-₹@Model.DiscountAmount.ToString("N2")</span>
+                    </div>
+                }
+                <div class="d-flex justify-content-between mb-2 small">
+                    <span>Delivery Charges</span>
+                    <span>@(Model.ShippingFee == 0 ? "FREE" : $"₹{Model.ShippingFee:N2}")</span>
+                </div>
+                <hr />
+                <div class="d-flex justify-content-between">
+                    <span class="fs-5 fw-bold">Total Amount</span>
+                    <span class="fs-5 fw-bold" style="color:#f26522;">₹@Model.TotalAmount.ToString("N2")</span>
+                </div>
+                <small class="text-muted d-block mt-1">Incl. all taxes &amp; fees</small>
+
+                @if (canPrint)
+                {
+                    <div class="d-grid gap-2 mt-3">
+                        <a asp-action="Invoice" asp-route-id="@Model.Id" asp-route-autoPrint="true" target="_blank"
+                           class="btn btn-primary-custom justify-content-center">
+                            <i class="bi bi-printer-fill me-1"></i>Print Invoice / Bill
+                        </a>
+                        <a asp-action="DownloadBill" asp-route-id="@Model.Id"
+                           class="btn btn-outline-custom text-center">
+                            <i class="bi bi-file-earmark-arrow-down-fill me-1"></i>Download Bill
+                        </a>
+                    </div>
+                }
+
+                @if (canReturn)
+                {
+                    <button type="button" class="btn btn-warning w-100 mt-2 fw-semibold" data-bs-toggle="modal" data-bs-target="#returnOrderModal">
+                        <i class="bi bi-arrow-return-left me-1"></i>Not Satisfied? Return Product
+                    </button>
+                }
+            </div>
+
+            <!-- Delivery Address -->
+            <div class="card border-0 shadow-sm rounded-4 p-4">
+                <h6 class="fw-bold mb-2">
+                    <i class="bi bi-geo-alt-fill text-danger me-2"></i>Delivery Address
+                </h6>
+                <p class="small text-muted mb-0">
+                    <strong>@Model.CustomerName</strong><br />
+                    @Model.ShippingAddress<br />
+                    @Model.City – @Model.PostalCode<br />
+                    @Model.CustomerEmail
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Return Product Modal -->
+@if (canReturn)
+{
+    <div class="modal fade no-print" id="returnOrderModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 border-0 shadow">
+                <div class="modal-header" style="background:#fff3ec;">
+                    <h5 class="modal-title fw-bold" style="color:#0f2537;">
+                        <i class="bi bi-arrow-return-left me-2" style="color:#f26522;"></i>Return Order #@Model.OrderNumber
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <form asp-action="RequestReturn" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="orderId" value="@Model.Id" />
+                    <div class="modal-body p-4">
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Reason for Return</label>
+                            <select name="reason" class="form-select" required>
+                                <option value="Not satisfied with product quality">Not satisfied with product quality</option>
+                                <option value="Product damaged or defective">Product damaged or defective</option>
+                                <option value="Wrong item delivered">Wrong item delivered</option>
+                                <option value="Product did not match description">Product did not match description</option>
+                                <option value="Changed my mind">Changed my mind</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Preferred Resolution</label>
+                            <select name="resolutionType" class="form-select">
+                                <option value="Refund">Full Refund (₹@Model.TotalAmount.ToString("N2"))</option>
+                                <option value="Replacement">Product Replacement</option>
+                            </select>
+                        </div>
+                        <div class="mb-0">
+                            <label class="form-label small fw-bold">Additional Comments</label>
+                            <textarea name="comments" rows="3" class="form-control" placeholder="Tell us what went wrong so we can improve..."></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-0 pt-0 px-4 pb-4">
+                        <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Close</button>
+                        <button type="submit" class="btn btn-primary-custom rounded-pill px-4">
+                            <i class="bi bi-check-circle-fill me-1"></i>Submit Return Request
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <style>
+        @@media print {
+            .top-announcement-bar, header.main-navbar, footer, .no-print { display: none !important; }
+            body, main { display: block !important; min-height: auto !important; margin: 0 !important; padding: 0 !important; background: #fff !important; }
+            #printableBill { display: block !important; position: static !important; width: 100% !important; }
+        }
+    </style>
+}

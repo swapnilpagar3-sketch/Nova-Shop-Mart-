@@ -1,0 +1,185 @@
+@model EcommercePlatform.Services.OrderService.Models.Order
+@using EcommercePlatform.Services.ShippingService.Models
+@{
+    Layout = null;
+    var shipment = ViewBag.Shipment as Shipment;
+    bool autoPrint = ViewBag.AutoPrint is bool b && b;
+    string logoSrc = ViewBag.LogoDataUri as string ?? "/images/Novamart3.webp";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NovaMart Tax Invoice - @Model.OrderNumber</title>
+    <link rel="icon" type="image/webp" href="~/images/Novamart3.webp" />
+    <style>
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            margin: 24px;
+            background: #f5f5f5;
+            color: #111827;
+        }
+        .toolbar {
+            max-width: 820px;
+            margin: 0 auto 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 14px;
+            display: inline-block;
+        }
+        .btn-print { background: #f26522; color: #fff; }
+        .btn-download { background: #0f2537; color: #fff; }
+        .btn-back { background: #e5e7eb; color: #111827; }
+        .invoice-box {
+            max-width: 820px;
+            margin: 0 auto;
+            background: #fff;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            padding: 28px;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.06);
+        }
+        table.items {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+        table.items th, table.items td {
+            border: 1px solid #ddd;
+            padding: 9px;
+        }
+        table.items th {
+            background: #f26522 !important;
+            color: #fff !important;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+        @@media print {
+            body { margin: 0; background: #fff; }
+            .toolbar { display: none !important; }
+            .invoice-box { border: none; box-shadow: none; padding: 10px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="toolbar">
+        <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-back">&larr; Back to Order</a>
+        <div>
+            <button type="button" class="btn btn-print" onclick="window.print()">Print / Save as PDF</button>
+            <a asp-action="DownloadBill" asp-route-id="@Model.Id" class="btn btn-download">Download Bill</a>
+        </div>
+    </div>
+
+    <div class="invoice-box">
+        <div style="text-align:center;margin-bottom:18px;">
+            <img src="@logoSrc" alt="NovaMart" style="height:54px;margin-bottom:8px;" />
+            <div style="font-size:12px;color:#555;line-height:1.5;">
+                NovaMart India Private Limited &bull; Unit 12, BKC Tower, Bandra Kurla Complex, Mumbai &ndash; 400 051<br />
+                GSTIN: 27AAACN1234F1ZP &nbsp;|&nbsp; support@novamart.com &nbsp;|&nbsp; Toll-Free: 1800-123-NOVA
+            </div>
+            <hr style="border:none;border-top:2px solid #f26522;margin:14px 0;" />
+            <div style="font-size:20px;font-weight:800;color:#0f2537;">TAX INVOICE</div>
+            <div style="font-size:12px;color:#555;margin-top:4px;">
+                Invoice No: <strong>INV-@Model.OrderNumber</strong> &nbsp;|&nbsp;
+                Date: @Model.CreatedAt.ToString("dd MMM yyyy, hh:mm tt")
+            </div>
+        </div>
+
+        <table style="width:100%;border:none;margin-bottom:16px;font-size:13px;">
+            <tr>
+                <td style="vertical-align:top;width:55%;padding:4px 0;">
+                    <strong>Bill &amp; Ship To:</strong><br />
+                    <strong>@Model.CustomerName</strong><br />
+                    @Model.ShippingAddress<br />
+                    @Model.City &ndash; @Model.PostalCode<br />
+                    Email: @Model.CustomerEmail
+                </td>
+                <td style="vertical-align:top;width:45%;text-align:right;padding:4px 0;">
+                    <strong>Order Number:</strong> #@Model.OrderNumber<br />
+                    <strong>Status:</strong> @Model.Status<br />
+                    <strong>Payment:</strong> @Model.PaymentMethod (@Model.PaymentStatus)
+                    @if (shipment != null)
+                    {
+                        <br /><span><strong>Courier:</strong> @shipment.Carrier</span>
+                        <br /><span><strong>Tracking ID:</strong> @shipment.TrackingNumber</span>
+                        <br /><span><strong>Delivery Date:</strong> @shipment.EstimatedDelivery.ToString("dd MMM yyyy")</span>
+                    }
+                </td>
+            </tr>
+        </table>
+
+        <table class="items">
+            <thead>
+                <tr>
+                    <th style="text-align:center;">#</th>
+                    <th style="text-align:left;">Product Description</th>
+                    <th style="text-align:right;">Unit Price</th>
+                    <th style="text-align:center;">Qty</th>
+                    <th style="text-align:right;">Amount</th>
+                </tr>
+            </thead>
+            <tbody>
+                @{ int idx = 1; }
+                @foreach (var item in Model.Items)
+                {
+                    <tr>
+                        <td style="text-align:center;">@idx</td>
+                        <td>@item.ProductName</td>
+                        <td style="text-align:right;">₹@item.UnitPrice.ToString("N2")</td>
+                        <td style="text-align:center;">@item.Quantity</td>
+                        <td style="text-align:right;font-weight:bold;">₹@item.TotalPrice.ToString("N2")</td>
+                    </tr>
+                    idx++;
+                }
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="4" style="text-align:right;"><strong>Subtotal (Incl. GST)</strong></td>
+                    <td style="text-align:right;">₹@Model.SubTotal.ToString("N2")</td>
+                </tr>
+                @if (Model.DiscountAmount > 0)
+                {
+                    <tr>
+                        <td colspan="4" style="text-align:right;color:#15803d;"><strong>Promo Discount (@Model.CouponCode)</strong></td>
+                        <td style="text-align:right;color:#15803d;">-₹@Model.DiscountAmount.ToString("N2")</td>
+                    </tr>
+                }
+                <tr>
+                    <td colspan="4" style="text-align:right;"><strong>Delivery Charges</strong></td>
+                    <td style="text-align:right;">@(Model.ShippingFee == 0 ? "FREE" : $"₹{Model.ShippingFee:N2}")</td>
+                </tr>
+                <tr style="background:#fff3ec;">
+                    <td colspan="4" style="text-align:right;font-weight:900;font-size:15px;color:#f26522;">GRAND TOTAL</td>
+                    <td style="text-align:right;font-weight:900;font-size:15px;color:#f26522;">₹@Model.TotalAmount.ToString("N2")</td>
+                </tr>
+            </tfoot>
+        </table>
+
+        <div style="margin-top:20px;font-size:12px;color:#555;text-align:center;border-top:1px dashed #ccc;padding-top:12px;">
+            Thank you for shopping with <strong>NovaMart India</strong>! For support call <strong>1800-123-NOVA</strong> or email <strong>support@novamart.com</strong><br />
+            <em>This is a computer-generated tax invoice and does not require a physical signature.</em>
+        </div>
+    </div>
+
+    @if (autoPrint)
+    {
+        <script>
+            window.addEventListener('load', function () {
+                setTimeout(function () { window.print(); }, 250);
+            });
+        </script>
+    }
+</body>
+</html>

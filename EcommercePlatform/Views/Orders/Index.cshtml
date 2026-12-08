@@ -1,0 +1,98 @@
+@model IEnumerable<EcommercePlatform.Services.OrderService.Models.Order>
+@using EcommercePlatform.Services.ShippingService.Models
+@{
+    ViewData["Title"] = "My Orders & Tracking";
+    var shipmentsMap = ViewBag.ShipmentsMap as Dictionary<int, Shipment> ?? new Dictionary<int, Shipment>();
+}
+
+<div class="container py-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <div>
+            <h2 class="fw-bold mb-1"><i class="bi bi-box-seam-fill me-2" style="color:#f26522;"></i>Order History &amp; Delivery Status</h2>
+            <p class="text-muted small mb-0">Track scheduled delivery dates, print bills, or request product returns</p>
+        </div>
+        <a asp-controller="Catalog" asp-action="Index" class="btn btn-primary-custom rounded-pill px-4">Continue Shopping</a>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="text-center py-5 bg-white rounded-4 shadow-sm">
+            <i class="bi bi-inbox display-1 text-muted"></i>
+            <h4 class="mt-3 fw-bold">No orders placed yet</h4>
+            <p class="text-muted">Once you place an order, you can track its live delivery progress and print your bill here.</p>
+            <a asp-controller="Catalog" asp-action="Index" class="btn btn-primary-custom rounded-pill px-4">Browse Products</a>
+        </div>
+    }
+    else
+    {
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead style="background:#fff3ec;">
+                        <tr>
+                            <th class="ps-4">Order #</th>
+                            <th>Ordered On</th>
+                            <th>Delivery Date</th>
+                            <th>Customer</th>
+                            <th>Total</th>
+                            <th>Order Status</th>
+                            <th>Payment</th>
+                            <th>Tracking</th>
+                            <th class="pe-4 text-end">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var o in Model)
+                        {
+                            shipmentsMap.TryGetValue(o.Id, out var ship);
+                            var badgeClass = o.Status switch
+                            {
+                                "Confirmed" => "bg-success",
+                                "Shipped" => "bg-info text-dark",
+                                "OutForDelivery" => "bg-primary",
+                                "Delivered" => "bg-success",
+                                "ReturnRequested" => "bg-warning text-dark",
+                                "ReturnPickedUp" => "bg-info text-dark",
+                                "Returned" => "bg-secondary",
+                                "Cancelled" => "bg-danger",
+                                "Refunded" => "bg-warning text-dark",
+                                _ => "bg-secondary"
+                            };
+                            <tr>
+                                <td class="ps-4 fw-bold">#@o.OrderNumber</td>
+                                <td class="small text-muted">@o.CreatedAt.ToString("dd MMM yyyy")</td>
+                                <td class="small fw-semibold">
+                                    @if (ship != null)
+                                    {
+                                        if (o.Status == "Delivered")
+                                        {
+                                            <span class="text-success"><i class="bi bi-check-circle-fill me-1"></i>@ship.EstimatedDelivery.ToString("dd MMM yyyy")</span>
+                                        }
+                                        else
+                                        {
+                                            <span style="color:#0f2537;"><i class="bi bi-calendar-event me-1" style="color:#f26522;"></i>@ship.EstimatedDelivery.ToString("dd MMM yyyy")</span>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">N/A</span>
+                                    }
+                                </td>
+                                <td>@o.CustomerName</td>
+                                <td class="fw-bold" style="color:#f26522;">₹@o.TotalAmount.ToString("N2")</td>
+                                <td><span class="badge @badgeClass rounded-pill">@o.Status</span></td>
+                                <td><span class="badge bg-light text-dark border">@o.PaymentStatus</span></td>
+                                <td class="small font-monospace">@(o.TrackingNumber ?? "N/A")</td>
+                                <td class="pe-4 text-end">
+                                    <a asp-action="Details" asp-route-id="@o.Id" class="btn btn-sm btn-outline-custom rounded-pill px-3">
+                                        Track &amp; Print Bill
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</div>

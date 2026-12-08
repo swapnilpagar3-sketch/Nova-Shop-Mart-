@@ -1,0 +1,219 @@
+@model EcommercePlatform.Models.CreateProductViewModel
+@using EcommercePlatform.Services.ProductService.Models
+@{
+    ViewData["Title"] = "Seller – Add New Product";
+    var categories = ViewBag.Categories as List<Category> ?? new List<Category>();
+    bool showNewCat = Model?.CategoryId == -1 || !string.IsNullOrWhiteSpace(Model?.NewCategoryName);
+}
+
+<div class="container py-5" style="max-width: 820px;">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <div>
+            <a asp-action="Index" class="text-decoration-none small fw-semibold" style="color:#f26522;">
+                <i class="bi bi-arrow-left me-1"></i>Back to Catalog
+            </a>
+            <h2 class="fw-bold mt-1 mb-0">
+                <i class="bi bi-shop me-2" style="color:#f26522;"></i>Add New Product
+            </h2>
+            <p class="text-muted small mb-0">List a new item on NovaMart with instant stock, category &amp; pricing</p>
+        </div>
+        <span class="badge px-3 py-2 rounded-pill" style="background:#ecfdf5;color:#059669;">
+            <i class="bi bi-patch-check-fill me-1"></i>Seller Portal
+        </span>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5">
+        <form asp-action="Create" method="post" enctype="multipart/form-data">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger small"></div>
+
+            <div class="row g-4">
+                <!-- Left Image Preview -->
+                <div class="col-md-4 text-center">
+                    <div class="rounded-4 p-3 border mb-3" style="background:#fff7ed;border-color:#fde0cc !important;">
+                        <img id="productImgPreview" src="~/images/Novamart3.webp"
+                             alt="Product Preview"
+                             class="img-fluid rounded-3"
+                             style="height: 190px; width: 100%; object-fit: contain;" />
+                    </div>
+                    <label for="productImageFile" class="btn btn-sm btn-outline-custom w-100 mb-2" style="cursor:pointer;">
+                        <i class="bi bi-cloud-arrow-up me-1"></i>Upload Product Image
+                    </label>
+                    <input asp-for="ImageFile" id="productImageFile" type="file" accept="image/*" class="d-none" />
+                    <div id="productImageFileName" class="small text-muted mb-3">JPG, PNG, WebP or GIF</div>
+
+                    <div class="text-start">
+                        <label asp-for="ImageUrl" class="form-label small fw-bold">Or Paste Image URL</label>
+                        <input asp-for="ImageUrl" id="productImageUrlInput" class="form-control form-control-sm" placeholder="https://..." />
+                    </div>
+                </div>
+
+                <!-- Right Product Fields -->
+                <div class="col-md-8">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label asp-for="Name" class="form-label small fw-bold">Product Name</label>
+                            <input asp-for="Name" class="form-control" placeholder="e.g. Boat Rockerz Wireless Earbuds" required />
+                            <span asp-validation-for="Name" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <label asp-for="CategoryId" class="form-label small fw-bold mb-0">Category</label>
+                                <button type="button" id="toggleNewCategoryBtn" class="btn btn-link btn-sm p-0 text-decoration-none fw-bold" style="color:#f26522;">
+                                    <i class="bi bi-plus-circle me-1"></i>@(showNewCat ? "Use Existing" : "New Category")
+                                </button>
+                            </div>
+                            <select asp-for="CategoryId" id="categorySelect" class="form-select">
+                                <option value="">-- Select Category --</option>
+                                @foreach (var cat in categories)
+                                {
+                                    <option value="@cat.Id">@cat.Name</option>
+                                }
+                                <option value="-1">+ Add New Category...</option>
+                            </select>
+                            <span asp-validation-for="CategoryId" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="Brand" class="form-label small fw-bold">Brand / Store Name</label>
+                            <input asp-for="Brand" class="form-control" placeholder="e.g. NovaTech India" required />
+                            <span asp-validation-for="Brand" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Inline New Category Box -->
+                        <div class="col-12 @(showNewCat ? "" : "d-none")" id="newCategoryPanel">
+                            <div class="p-3 rounded-4 border" style="background:#fff8f4; border-color:#fde0cc !important;">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="small fw-bold" style="color:#f26522;">
+                                        <i class="bi bi-folder-plus me-1"></i>Create New Category
+                                    </span>
+                                    <button type="button" id="cancelNewCategoryBtn" class="btn-close btn-sm" aria-label="Close"></button>
+                                </div>
+                                <div class="row g-2">
+                                    <div class="col-md-7">
+                                        <label asp-for="NewCategoryName" class="form-label small fw-semibold mb-1">New Category Name</label>
+                                        <input asp-for="NewCategoryName" id="newCategoryNameInput" class="form-control form-control-sm" placeholder="e.g. Books &amp; Stationery, Groceries" />
+                                        <span asp-validation-for="NewCategoryName" class="text-danger small"></span>
+                                    </div>
+                                    <div class="col-md-5">
+                                        <label asp-for="NewCategoryIcon" class="form-label small fw-semibold mb-1">Category Icon</label>
+                                        <select asp-for="NewCategoryIcon" class="form-select form-select-sm">
+                                            <option value="bi-tag">Default Tag</option>
+                                            <option value="bi-basket">Groceries / Basket</option>
+                                            <option value="bi-book">Books &amp; Stationery</option>
+                                            <option value="bi-gem">Beauty &amp; Jewellery</option>
+                                            <option value="bi-phone">Mobiles &amp; Tablets</option>
+                                            <option value="bi-controller">Gaming &amp; Toys</option>
+                                            <option value="bi-cup-hot">Kitchen &amp; Beverages</option>
+                                            <option value="bi-car-front">Automotive</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-12">
+                                        <label asp-for="NewCategoryDescription" class="form-label small fw-semibold mb-1">Category Description (Optional)</label>
+                                        <input asp-for="NewCategoryDescription" class="form-control form-control-sm" placeholder="Short description for shoppers..." />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label asp-for="Price" class="form-label small fw-bold">Selling Price (₹)</label>
+                            <input asp-for="Price" type="number" step="0.01" min="1" class="form-control" placeholder="999" required />
+                            <span asp-validation-for="Price" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label asp-for="OriginalPrice" class="form-label small fw-bold">Original MRP (₹)</label>
+                            <input asp-for="OriginalPrice" type="number" step="0.01" min="1" class="form-control" placeholder="1499" />
+                            <span asp-validation-for="OriginalPrice" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label asp-for="InitialStock" class="form-label small fw-bold">Stock Quantity</label>
+                            <input asp-for="InitialStock" type="number" min="1" max="100000" class="form-control" required />
+                            <span asp-validation-for="InitialStock" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-12">
+                            <label asp-for="Description" class="form-label small fw-bold">Product Description</label>
+                            <textarea asp-for="Description" rows="4" class="form-control" placeholder="Highlight key features, specifications, warranty..." required></textarea>
+                            <span asp-validation-for="Description" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-12">
+                            <div class="form-check form-switch">
+                                <input asp-for="IsFeatured" class="form-check-input" />
+                                <label asp-for="IsFeatured" class="form-check-label small fw-semibold">Feature as Bestseller on Homepage</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 mt-4">
+                        <a asp-action="Index" class="btn btn-outline-secondary rounded-pill px-4">Cancel</a>
+                        <button type="submit" class="btn btn-primary-custom rounded-pill px-5">
+                            <i class="bi bi-check-circle-fill me-1"></i>Publish Product
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.getElementById('productImageFile')?.addEventListener('change', function (e) {
+            const file = e.target.files[0];
+            if (file) {
+                document.getElementById('productImageFileName').innerHTML =
+                    '<span class="text-success fw-bold"><i class="bi bi-check2-circle"></i> ' + file.name + '</span>';
+                const reader = new FileReader();
+                reader.onload = ev => document.getElementById('productImgPreview').src = ev.target.result;
+                reader.readAsDataURL(file);
+            }
+        });
+
+        document.getElementById('productImageUrlInput')?.addEventListener('input', function (e) {
+            const url = e.target.value.trim();
+            if (url) {
+                document.getElementById('productImgPreview').src = url;
+            }
+        });
+
+        (function () {
+            const sel = document.getElementById('categorySelect');
+            const panel = document.getElementById('newCategoryPanel');
+            const toggleBtn = document.getElementById('toggleNewCategoryBtn');
+            const cancelBtn = document.getElementById('cancelNewCategoryBtn');
+            const nameInput = document.getElementById('newCategoryNameInput');
+
+            function showNew(focus) {
+                panel.classList.remove('d-none');
+                sel.value = '-1';
+                toggleBtn.innerHTML = '<i class="bi bi-list-ul me-1"></i>Use Existing';
+                if (focus) nameInput.focus();
+            }
+
+            function hideNew() {
+                panel.classList.add('d-none');
+                if (sel.value === '-1') sel.value = '';
+                nameInput.value = '';
+                toggleBtn.innerHTML = '<i class="bi bi-plus-circle me-1"></i>New Category';
+            }
+
+            sel?.addEventListener('change', function () {
+                if (this.value === '-1') showNew(true);
+                else hideNew();
+            });
+
+            toggleBtn?.addEventListener('click', function () {
+                if (panel.classList.contains('d-none')) showNew(true);
+                else hideNew();
+            });
+
+            cancelBtn?.addEventListener('click', hideNew);
+        })();
+    </script>
+}

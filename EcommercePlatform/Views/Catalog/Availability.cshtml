@@ -1,0 +1,225 @@
+@model IEnumerable<EcommercePlatform.Models.ProductAvailabilityViewModel>
+@using EcommercePlatform.Services.ProductService.Models
+@{
+    ViewData["Title"] = "Product Availability & Stock List";
+    var categories = ViewBag.Categories as List<Category> ?? new List<Category>();
+    int? selectedCat = ViewBag.SelectedCategoryId;
+    string? searchTerm = ViewBag.SearchTerm;
+    string? stockFilter = ViewBag.StockFilter;
+    var canManageStock = User.Identity?.IsAuthenticated == true && (User.IsInRole("Seller") || User.IsInRole("Admin"));
+
+    int totalCount = ViewBag.TotalCount ?? 0;
+    int inStockCount = ViewBag.InStockCount ?? 0;
+    int lowStockCount = ViewBag.LowStockCount ?? 0;
+    int outOfStockCount = ViewBag.OutOfStockCount ?? 0;
+}
+
+<div class="container py-4">
+    <!-- Header -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <h2 class="fw-bold mb-1">
+                <i class="bi bi-clipboard2-data-fill me-2" style="color:#f26522;"></i>Product Quantity &amp; Stock Availability
+            </h2>
+            <p class="text-muted small mb-0">Live inventory quantities across all NovaMart categories</p>
+        </div>
+
+        <div class="d-flex gap-2 flex-wrap">
+            @if (canManageStock)
+            {
+                <a asp-action="Create" class="btn btn-primary-custom btn-sm rounded-pill px-3 shadow-sm">
+                    <i class="bi bi-plus-circle-fill me-1"></i>Add New Product
+                </a>
+            }
+            <a asp-action="Index" class="btn btn-outline-custom btn-sm rounded-pill px-3">
+                <i class="bi bi-grid me-1"></i>Shop Catalog
+            </a>
+        </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <a asp-action="Availability" asp-route-categoryId="@selectedCat" asp-route-search="@searchTerm" class="text-decoration-none">
+                <div class="card border-0 shadow-sm rounded-4 p-3 h-100 @(string.IsNullOrEmpty(stockFilter) ? "border border-2" : "")"
+                     style="@(string.IsNullOrEmpty(stockFilter) ? "border-color:#f26522 !important;background:#fff8f4;" : "")">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="small text-muted fw-semibold">Total Products</div>
+                            <div class="fs-3 fw-bold" style="color:#0f2537;">@totalCount</div>
+                        </div>
+                        <i class="bi bi-boxes fs-2" style="color:#f26522;"></i>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-6 col-md-3">
+            <a asp-action="Availability" asp-route-categoryId="@selectedCat" asp-route-search="@searchTerm" asp-route-stockFilter="instock" class="text-decoration-none">
+                <div class="card border-0 shadow-sm rounded-4 p-3 h-100 @(stockFilter == "instock" ? "border border-2 border-success" : "")">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="small text-muted fw-semibold">Healthy Stock</div>
+                            <div class="fs-3 fw-bold text-success">@inStockCount</div>
+                        </div>
+                        <i class="bi bi-check-circle-fill fs-2 text-success"></i>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-6 col-md-3">
+            <a asp-action="Availability" asp-route-categoryId="@selectedCat" asp-route-search="@searchTerm" asp-route-stockFilter="low" class="text-decoration-none">
+                <div class="card border-0 shadow-sm rounded-4 p-3 h-100 @(stockFilter == "low" ? "border border-2 border-warning" : "")">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="small text-muted fw-semibold">Low Stock</div>
+                            <div class="fs-3 fw-bold text-warning">@lowStockCount</div>
+                        </div>
+                        <i class="bi bi-exclamation-triangle-fill fs-2 text-warning"></i>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-6 col-md-3">
+            <a asp-action="Availability" asp-route-categoryId="@selectedCat" asp-route-search="@searchTerm" asp-route-stockFilter="out" class="text-decoration-none">
+                <div class="card border-0 shadow-sm rounded-4 p-3 h-100 @(stockFilter == "out" ? "border border-2 border-danger" : "")">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="small text-muted fw-semibold">Out of Stock</div>
+                            <div class="fs-3 fw-bold text-danger">@outOfStockCount</div>
+                        </div>
+                        <i class="bi bi-x-circle-fill fs-2 text-danger"></i>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="card border-0 shadow-sm rounded-4 p-3 mb-4">
+        <form asp-action="Availability" method="get" class="row g-2 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label small fw-bold text-muted">Search Product or Brand</label>
+                <input type="text" name="search" value="@searchTerm" class="form-control form-control-sm" placeholder="e.g. Headphones, NovaTech..." />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-bold text-muted">Category</label>
+                <select name="categoryId" class="form-select form-select-sm">
+                    <option value="">All Categories</option>
+                    @foreach (var cat in categories)
+                    {
+                        <option value="@cat.Id" selected="@(selectedCat == cat.Id)">@cat.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-bold text-muted">Availability Status</label>
+                <select name="stockFilter" class="form-select form-select-sm">
+                    <option value="" selected="@(string.IsNullOrEmpty(stockFilter))">All Items</option>
+                    <option value="instock" selected="@(stockFilter == "instock")">In Stock</option>
+                    <option value="low" selected="@(stockFilter == "low")">Low Stock</option>
+                    <option value="out" selected="@(stockFilter == "out")">Out of Stock</option>
+                </select>
+            </div>
+            <div class="col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-primary-custom btn-sm w-100 justify-content-center">
+                    <i class="bi bi-funnel-fill"></i> Filter
+                </button>
+                <a asp-action="Availability" class="btn btn-outline-secondary btn-sm">Reset</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Availability Table -->
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+        @if (!Model.Any())
+        {
+            <div class="text-center py-5">
+                <i class="bi bi-inbox display-3 text-muted"></i>
+                <h5 class="mt-3 fw-bold">No matching products found</h5>
+                <p class="text-muted small">Try clearing your filters to view all products and quantities.</p>
+                <a asp-action="Availability" class="btn btn-primary-custom btn-sm rounded-pill px-4">Show All Products</a>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead style="background:#fff3ec;">
+                        <tr>
+                            <th class="ps-4">Product</th>
+                            <th>Category</th>
+                            <th>Price</th>
+                            <th class="text-center">Available Qty</th>
+                            <th class="text-center">Reserved Qty</th>
+                            <th>Status</th>
+                            <th>Last Restocked</th>
+                            <th class="pe-4 text-end">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            var statusBadge = !item.IsInStock
+                                ? "<span class=\"badge bg-danger-subtle text-danger rounded-pill px-3\">Out of Stock</span>"
+                                : (item.IsLowStock
+                                    ? "<span class=\"badge bg-warning-subtle text-warning border border-warning rounded-pill px-3\">Low Stock</span>"
+                                    : "<span class=\"badge bg-success-subtle text-success rounded-pill px-3\">In Stock</span>");
+
+                            <tr>
+                                <td class="ps-4">
+                                    <div class="d-flex align-items-center gap-3">
+                                        <img src="@item.ImageUrl" alt="@item.ProductName"
+                                             class="rounded bg-light p-1"
+                                             style="width:46px;height:46px;object-fit:contain;"
+                                             onerror="this.src='/images/Novamart3.webp'" />
+                                        <div>
+                                            <a asp-action="Details" asp-route-id="@item.ProductId"
+                                               class="fw-bold text-dark text-decoration-none d-block">@item.ProductName</a>
+                                            <small class="text-muted">@item.Brand</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td><span class="badge bg-light text-dark border">@item.CategoryName</span></td>
+                                <td class="fw-bold" style="color:#f26522;">₹@item.Price.ToString("N2")</td>
+                                <td class="text-center">
+                                    <span class="fs-5 fw-bold @(item.IsInStock ? (item.IsLowStock ? "text-warning" : "text-success") : "text-danger")">
+                                        @item.AvailableStock
+                                    </span>
+                                    <small class="text-muted d-block" style="font-size:0.72rem;">units</small>
+                                </td>
+                                <td class="text-center text-muted fw-semibold">@item.ReservedStock</td>
+                                <td>@Html.Raw(statusBadge)</td>
+                                <td class="small text-muted">@item.LastRestockedAt.ToString("dd MMM yyyy")</td>
+                                <td class="pe-4 text-end">
+                                    <div class="d-inline-flex align-items-center gap-2">
+                                        @if (canManageStock)
+                                        {
+                                            <form asp-action="Restock" method="post" class="d-inline-flex align-items-center gap-1">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="productId" value="@item.ProductId" />
+                                                <input type="number" name="addQuantity" value="10" min="1" max="10000"
+                                                       class="form-control form-control-sm text-center" style="width:65px;" title="Qty to add" />
+                                                <button type="submit" class="btn btn-sm btn-outline-success rounded-pill" title="Add Stock">
+                                                    <i class="bi bi-plus-lg"></i> Restock
+                                                </button>
+                                            </form>
+                                            <a asp-action="Edit" asp-route-id="@item.ProductId"
+                                               class="btn btn-sm btn-outline-primary rounded-pill px-2" title="Edit Product">
+                                                <i class="bi bi-pencil-square"></i> Edit
+                                            </a>
+                                        }
+                                        <a asp-action="Details" asp-route-id="@item.ProductId"
+                                           class="btn btn-sm btn-outline-custom rounded-pill px-3">
+                                            View
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
+

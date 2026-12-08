@@ -1,0 +1,199 @@
+@{
+    ViewData["Title"] = "NovaMart – India's Smart Shopping Destination";
+    var featured = ViewBag.FeaturedProducts as List<EcommercePlatform.Services.ProductService.Models.Product> ?? new();
+    var categories = ViewBag.Categories as List<EcommercePlatform.Services.ProductService.Models.Category> ?? new();
+    var coupons = ViewBag.ActiveCoupons as List<EcommercePlatform.Services.DiscountService.Models.Coupon> ?? new();
+}
+
+<div class="container py-4">
+
+    <!-- ═══ HERO BANNER ═══ -->
+    <div class="hero-banner p-4 p-md-5 mb-5 shadow-lg">
+        <div class="row align-items-center">
+            <div class="col-lg-7 mb-4 mb-lg-0">
+                <div class="d-flex align-items-center gap-2 mb-3 flex-wrap">
+                    <span class="india-badge">🇮🇳 INDIA'S FAVOURITE STORE</span>
+                    <span class="badge bg-warning text-dark fw-bold px-3 py-2">
+                        <i class="bi bi-lightning-fill me-1"></i>GREAT INDIAN SALE
+                    </span>
+                </div>
+                <h1 class="display-4 fw-bold mb-3 lh-sm text-white">
+                    Desh Ki Smart Shopping,<br>
+                    <span class="text-warning">Superfast Delivery!</span>
+                </h1>
+                <p class="lead text-light opacity-90 mb-4">
+                    Shop mobiles, fashion, home essentials & fitness gear at India's best prices.
+                    Free delivery, easy returns, UPI &amp; COD accepted!
+                </p>
+                <div class="d-flex flex-wrap gap-3">
+                    <a asp-controller="Catalog" asp-action="Index" class="btn btn-warning btn-lg fw-bold px-4 shadow-sm">
+                        <i class="bi bi-bag-fill me-1"></i> Shop Now
+                    </a>
+                    <a asp-controller="Catalog" asp-action="Index" asp-route-search="Pro"
+                       class="btn btn-outline-light btn-lg px-4">
+                        <i class="bi bi-fire me-1"></i> Maha Deals
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-5 text-center">
+                <div class="bg-white bg-opacity-10 rounded-4 p-4 border border-white border-opacity-25 text-start shadow">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <div class="rounded-circle bg-warning text-dark p-3 d-flex align-items-center justify-content-center"
+                             style="width:52px;height:52px;">
+                            <i class="bi bi-ticket-perforated-fill fs-4"></i>
+                        </div>
+                        <div>
+                            <span class="badge bg-light text-dark fw-bold mb-1">PROMO CODES</span>
+                            <h5 class="fw-bold mb-0 text-white">Exclusive Savings</h5>
+                        </div>
+                    </div>
+                    @foreach (var c in coupons.Take(2))
+                    {
+                        <div class="p-2 mb-2 rounded bg-white bg-opacity-10 border border-white border-opacity-20 d-flex justify-content-between align-items-center">
+                            <div>
+                                <strong class="text-warning font-monospace">@c.Code</strong>
+                                <small class="text-light d-block" style="font-size:0.75rem;">@c.Description</small>
+                            </div>
+                            <span class="badge bg-success">Active</span>
+                        </div>
+                    }
+                    <div class="small text-light opacity-75 mt-2">
+                        <i class="bi bi-check2-circle text-warning me-1"></i>Apply at checkout for instant savings
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ CATEGORY HIGHLIGHTS ═══ -->
+    <div class="mb-5">
+        <div class="d-flex justify-content-between align-items-end mb-4">
+            <div>
+                <span class="badge mb-1 fw-bold px-2 py-1" style="background:#fff3ec;color:#f26522;">
+                    🛍️ DISCOVER COLLECTIONS
+                </span>
+                <h3 class="fw-bold text-dark mb-0">Shop by Category</h3>
+            </div>
+            <a asp-controller="Catalog" asp-action="Index" class="btn btn-sm btn-outline-secondary rounded-pill">
+                All Categories <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+        <div class="row g-3">
+            @foreach (var cat in categories)
+            {
+                <div class="col-6 col-md-3">
+                    <a asp-controller="Catalog" asp-action="Index" asp-route-categoryId="@cat.Id"
+                       class="text-decoration-none">
+                        <div class="card p-3 border rounded-4 text-center h-100 hover-card shadow-sm">
+                            <div class="cat-icon-circle">
+                                <i class="bi @cat.Icon"></i>
+                            </div>
+                            <h6 class="fw-bold text-dark mb-1">@cat.Name</h6>
+                            <small class="text-muted">@cat.Products.Count products</small>
+                        </div>
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- ═══ FEATURED PRODUCTS ═══ -->
+    <div class="mb-5">
+        <div class="d-flex justify-content-between align-items-end mb-4">
+            <div>
+                <span class="badge mb-1 fw-bold px-2 py-1" style="background:#fff3ec;color:#f26522;">
+                    🔥 HANDPICKED DEALS
+                </span>
+                <h3 class="fw-bold text-dark mb-0">Trending &amp; Bestselling Products</h3>
+            </div>
+            <a asp-controller="Catalog" asp-action="Index" class="btn btn-sm btn-primary-custom rounded-pill">
+                Explore All <i class="bi bi-chevron-right"></i>
+            </a>
+        </div>
+        <div class="row g-4">
+            @foreach (var prod in featured)
+            {
+                <div class="col-sm-6 col-md-4 col-lg-3">
+                    <div class="product-card shadow-sm">
+                        <div class="product-image-container">
+                            <span class="badge-featured">
+                                <i class="bi bi-lightning-fill me-1"></i>BESTSELLER
+                            </span>
+                            <img src="@prod.ImageUrl" alt="@prod.Name" loading="lazy" />
+                        </div>
+                        <div class="p-3 d-flex flex-column flex-grow-1">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <span class="badge bg-light text-muted border">@prod.Brand</span>
+                                <div class="star-rating small">
+                                    <i class="bi bi-star-fill"></i>
+                                    <span class="fw-bold text-dark ms-1">@prod.Rating.ToString("F1")</span>
+                                    <span class="text-muted" style="font-size:0.7rem;">(@prod.ReviewCount)</span>
+                                </div>
+                            </div>
+                            <h6 class="fw-bold text-dark mb-2 text-truncate" title="@prod.Name">
+                                <a asp-controller="Catalog" asp-action="Details" asp-route-id="@prod.Id"
+                                   class="text-dark text-decoration-none">@prod.Name</a>
+                            </h6>
+                            <p class="text-muted small mb-3 flex-grow-1"
+                               style="height:38px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;">
+                                @prod.Description
+                            </p>
+                            <div class="d-flex align-items-baseline gap-2 mb-1">
+                                <span class="h5 fw-bold mb-0" style="color:#f26522;">₹@prod.Price.ToString("N0")</span>
+                                @if (prod.OriginalPrice.HasValue)
+                                {
+                                    <span class="text-muted text-decoration-line-through small">
+                                        ₹@prod.OriginalPrice.Value.ToString("N0")
+                                    </span>
+                                    <span class="badge bg-success-subtle text-success" style="font-size:0.68rem;">
+                                        @(Math.Round((1 - prod.Price / prod.OriginalPrice.Value) * 100))% OFF
+                                    </span>
+                                }
+                            </div>
+                            <small class="text-muted mb-3 d-block">Incl. all taxes</small>
+                            <button class="btn btn-primary-custom btn-sm w-100 justify-content-center btn-add-to-cart-ajax"
+                                    data-product-id="@prod.Id"
+                                    data-name="@prod.Name"
+                                    data-image="@prod.ImageUrl"
+                                    data-price="@prod.Price">
+                                <i class="bi bi-cart-plus"></i> Add to Cart
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- ═══ TRUST TILES ═══ -->
+    <div class="row g-3 py-4 border-top">
+        <div class="col-6 col-md-3">
+            <div class="trust-tile">
+                <i class="bi bi-truck d-block mb-2"></i>
+                <h6 class="fw-bold mb-1">Pan-India Delivery</h6>
+                <small class="text-muted">Free on orders ₹499+</small>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="trust-tile">
+                <i class="bi bi-phone d-block mb-2"></i>
+                <h6 class="fw-bold mb-1">UPI &amp; COD</h6>
+                <small class="text-muted">GPay, PhonePe, Paytm, Cash</small>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="trust-tile">
+                <i class="bi bi-arrow-counterclockwise d-block mb-2"></i>
+                <h6 class="fw-bold mb-1">7-Day Easy Returns</h6>
+                <small class="text-muted">Instant refund to source</small>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="trust-tile">
+                <i class="bi bi-patch-check d-block mb-2"></i>
+                <h6 class="fw-bold mb-1">100% Genuine</h6>
+                <small class="text-muted">Verified sellers &amp; brands</small>
+            </div>
+        </div>
+    </div>
+</div>

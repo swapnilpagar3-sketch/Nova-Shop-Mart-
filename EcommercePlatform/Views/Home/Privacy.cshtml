@@ -1,0 +1,130 @@
+@{
+    ViewData["Title"] = "Privacy Policy – NovaMart India";
+}
+
+<div class="container py-5" style="max-width:860px;">
+
+    <!-- Header -->
+    <div class="text-center mb-5">
+        <img src="~/images/Novamart3.webp" alt="NovaMart" height="56" class="mb-3" />
+        <h1 class="fw-bold" style="color:#0f2537;">Privacy Policy</h1>
+        <p class="text-muted">Last updated: November 2026 &nbsp;|&nbsp; Effective for all NovaMart customers across India</p>
+        <div class="d-inline-flex align-items-center gap-2 px-4 py-2 rounded-pill"
+             style="background:#fff3ec; color:#f26522; font-weight:600; font-size:0.9rem;">
+            <i class="bi bi-shield-check-fill"></i>
+            Your Privacy Matters to Us – We Are DPDP Act 2023 Compliant
+        </div>
+    </div>
+
+    <!-- Intro -->
+    <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+        <p class="mb-0 text-muted">
+            NovaMart India Private Limited ("<strong>NovaMart</strong>", "<strong>we</strong>", "<strong>us</strong>", or "<strong>our</strong>") operates
+            <strong>www.novamart.com</strong> and its mobile applications. This Privacy Policy describes how we collect, use, store, disclose and
+            protect the personal data of customers, visitors, and registered users ("<strong>you</strong>") in accordance with the
+            <strong>Digital Personal Data Protection Act, 2023 (DPDP Act)</strong> and other applicable Indian laws.
+            By using our platform, you consent to the practices described herein.
+        </p>
+    </div>
+
+    @{
+        var sections = new[] {
+            new { Icon = "bi-database-fill", Title = "1. Information We Collect", Body = @"
+<p>We collect the following categories of personal data when you register, browse, or transact on NovaMart:</p>
+<ul>
+  <li><strong>Identity Data:</strong> Name, date of birth, gender, profile photo.</li>
+  <li><strong>Contact Data:</strong> Email address, mobile number, delivery address, PIN code, state, city.</li>
+  <li><strong>Financial Data:</strong> UPI IDs, masked card numbers, bank details used for payments (processed via PCI-DSS certified gateways).</li>
+  <li><strong>Transaction Data:</strong> Orders placed, returns/refunds, coupons applied, payment history.</li>
+  <li><strong>Device & Usage Data:</strong> IP address, browser type, device ID, OS, pages visited, time spent, click-stream data.</li>
+  <li><strong>Location Data:</strong> Approximate or precise location when you enable it, for delivery ETA and store-wise offers.</li>
+  <li><strong>Communications Data:</strong> Customer-care chat logs, emails, complaint records.</li>
+</ul>" },
+            new { Icon = "bi-gear-fill", Title = "2. How We Use Your Information", Body = @"
+<p>Your data is used strictly for the following lawful purposes:</p>
+<ul>
+  <li>To process, deliver, and confirm your orders and payments.</li>
+  <li>To set up and manage your NovaMart account and wishlist.</li>
+  <li>To send order confirmations, shipping updates, invoice copies, and delivery alerts via SMS/email/WhatsApp.</li>
+  <li>To offer personalised product recommendations, festive offers, and regional deals.</li>
+  <li>To detect, prevent, and investigate fraud, chargebacks, and security breaches.</li>
+  <li>To comply with legal obligations under Indian law (GST, Income Tax, Consumer Protection Act).</li>
+  <li>To improve our website, mobile app, and logistics operations using analytics.</li>
+  <li>To respond to your queries, complaints, and warranty requests.</li>
+</ul>" },
+            new { Icon = "bi-share-fill", Title = "3. Sharing of Your Information", Body = @"
+<p>NovaMart does <strong>not</strong> sell your personal data. We share data only with:</p>
+<ul>
+  <li><strong>Delivery Partners:</strong> BlueDart, Delhivery, DTDC, India Post – for shipping and tracking.</li>
+  <li><strong>Payment Processors:</strong> Razorpay, PayU, HDFC PayZapp, Google Pay for Business – for secure payment settlement.</li>
+  <li><strong>Sellers &amp; Fulfilment Centres:</strong> To pack and dispatch your order items.</li>
+  <li><strong>Cloud Service Providers:</strong> AWS, Microsoft Azure (India region data residency maintained).</li>
+  <li><strong>Government &amp; Regulatory Authorities:</strong> When required by court order, TRAI, DPDP Board, MCA, or GST authorities.</li>
+  <li><strong>Insurance / Returns Partners:</strong> For claims processing under NovaMart Buyer Protection.</li>
+</ul>
+<p class='text-muted small'>All third parties are bound by data processing agreements and are prohibited from using your data for their own marketing.</p>" },
+            new { Icon = "bi-lock-fill", Title = "4. Data Security", Body = @"
+<p>We employ industry-standard security measures to protect your data:</p>
+<ul>
+  <li>256-bit SSL/TLS encryption for all data transmitted between your device and our servers.</li>
+  <li>PCI-DSS Level 1 certified payment infrastructure – we never store full card numbers.</li>
+  <li>OTP-based two-factor authentication for account access and high-value transactions.</li>
+  <li>Regular penetration testing and security audits by certified professionals.</li>
+  <li>Role-based access control – only authorised personnel access your data.</li>
+  <li>Data stored in ISO 27001-certified data centres located within India.</li>
+</ul>
+<p class='text-muted small'>Despite these measures, no system is 100% secure. Please use strong passwords and report any suspicious activity to our Security team immediately.</p>" },
+            new { Icon = "bi-clock-history", Title = "5. Data Retention", Body = @"
+<ul>
+  <li>Account data is retained for the duration of your account plus 3 years after closure.</li>
+  <li>Order and invoice records are retained for <strong>8 years</strong> as required under the GST Act, 2017.</li>
+  <li>Payment transaction logs are retained for <strong>5 years</strong> as per RBI guidelines.</li>
+  <li>Log/analytics data is anonymised within 12 months.</li>
+  <li>You may request deletion of non-legally-mandated data at any time (see Section 7).</li>
+</ul>" },
+            new { Icon = "bi-person-check-fill", Title = "6. Your Rights under DPDP Act 2023", Body = @"
+<p>As a Data Principal under the Digital Personal Data Protection Act, 2023, you have the following rights:</p>
+<ul>
+  <li><strong>Right to Access:</strong> Request a summary of personal data held by NovaMart.</li>
+  <li><strong>Right to Correction:</strong> Request correction of inaccurate or outdated data.</li>
+  <li><strong>Right to Erasure:</strong> Request deletion of your personal data (subject to legal retention requirements).</li>
+  <li><strong>Right to Grievance Redressal:</strong> Lodge a complaint with our Grievance Officer.</li>
+  <li><strong>Right to Nominate:</strong> Nominate a person to exercise your rights in case of incapacity.</li>
+  <li><strong>Right to Withdraw Consent:</strong> Opt out of marketing communications at any time.</li>
+</ul>
+<p>To exercise any right, email <strong>privacy@novamart.com</strong> or call <strong>1800-123-NOVA</strong>.</p>" },
+            new { Icon = "bi-cookie", Title = "7. Cookies & Tracking", Body = @"
+<p>We use cookies and similar tracking technologies for:</p>
+<ul>
+  <li><strong>Essential Cookies:</strong> Login session, cart persistence, security tokens.</li>
+  <li><strong>Analytics Cookies:</strong> Google Analytics (anonymised) – page views, user journey.</li>
+  <li><strong>Personalisation Cookies:</strong> Recently viewed products, wishlist, preferred language/region.</li>
+  <li><strong>Marketing Cookies:</strong> Display relevant offers on partner sites (you can opt out).</li>
+</ul>
+<p class='text-muted small'>You can manage cookie preferences via your browser settings. Disabling essential cookies may affect site functionality.</p>" },
+            new { Icon = "bi-telephone-fill", Title = "8. Contact – Grievance Officer", Body = @"
+<div class='p-3 rounded-3' style='background:#fff3ec; border-left: 4px solid #f26522;'>
+  <strong>Grievance Officer – NovaMart India Private Limited</strong><br/>
+  Unit 12, BKC Tower, Bandra Kurla Complex, Mumbai, Maharashtra – 400 051<br/>
+  Email: <a href='mailto:privacy@novamart.com'>privacy@novamart.com</a><br/>
+  Toll-Free: 1800-123-NOVA (Mon–Sat, 9 AM – 8 PM IST)<br/>
+  Response within <strong>72 hours</strong> as required under DPDP Act 2023.
+</div>" }
+        };
+    }
+
+    @foreach (var s in sections)
+    {
+        <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+            <h5 class="fw-bold mb-3 d-flex align-items-center gap-2" style="color:#0f2537;">
+                <i class="bi @s.Icon" style="color:#f26522;"></i> @s.Title
+            </h5>
+            @Html.Raw(s.Body)
+        </div>
+    }
+
+    <div class="text-center text-muted small mt-4">
+        <i class="bi bi-patch-check-fill text-success me-1"></i>
+        NovaMart is committed to fair and transparent data practices. We will notify you of any material changes to this policy.
+    </div>
+</div>

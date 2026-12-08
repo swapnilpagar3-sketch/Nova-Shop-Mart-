@@ -1,0 +1,166 @@
+@model EcommercePlatform.Models.RegisterViewModel
+@{
+    ViewData["Title"] = "Sign Up – Create NovaMart Account";
+}
+
+<div class="auth-bg">
+    <div class="auth-card" style="max-width: 650px;">
+        <div class="text-center mb-4">
+            <img src="~/images/Novamart3.webp" alt="NovaMart Logo" class="brand-logo-img mb-3" style="height: 58px;" />
+            <h4 class="fw-bold text-dark mb-1">Create Your NovaMart Account</h4>
+            <p class="text-muted small">Sign up as a Customer, Seller, or Delivery Agent</p>
+        </div>
+
+        <form asp-action="Register" method="post" enctype="multipart/form-data">
+            @Html.AntiForgeryToken()
+
+            <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+            <!-- Account Role Selector: Customer vs Seller vs Delivery Agent -->
+            <div class="mb-4">
+                <label class="form-label small fw-bold text-dark d-block mb-2">
+                    <i class="bi bi-person-badge-fill me-1" style="color:#f26522;"></i> Choose Account Role
+                </label>
+                <div class="row g-2">
+                    <div class="col-4">
+                        <input type="radio" class="btn-check" asp-for="Role" value="Customer" id="roleCustomer" checked />
+                        <label class="role-option-card d-block p-3 text-center h-100" for="roleCustomer">
+                            <i class="bi bi-bag-heart-fill fs-3 d-block mb-1" style="color:#f26522;"></i>
+                            <div class="fw-bold text-dark small">Customer</div>
+                            <small class="text-muted" style="font-size:0.72rem;">Shop deals &amp; track orders</small>
+                        </label>
+                    </div>
+                    <div class="col-4">
+                        <input type="radio" class="btn-check" asp-for="Role" value="Seller" id="roleSeller" />
+                        <label class="role-option-card d-block p-3 text-center h-100" for="roleSeller">
+                            <i class="bi bi-shop fs-3 d-block mb-1 text-success"></i>
+                            <div class="fw-bold text-dark small">Seller</div>
+                            <small class="text-muted" style="font-size:0.72rem;">Add &amp; edit products</small>
+                        </label>
+                    </div>
+                    <div class="col-4">
+                        <input type="radio" class="btn-check" asp-for="Role" value="DeliveryAgent" id="roleDelivery" />
+                        <label class="role-option-card d-block p-3 text-center h-100" for="roleDelivery">
+                            <i class="bi bi-truck fs-3 d-block mb-1 text-primary"></i>
+                            <div class="fw-bold text-dark small">Delivery Agent</div>
+                            <small class="text-muted" style="font-size:0.72rem;">Deliver &amp; update status</small>
+                        </label>
+                    </div>
+                </div>
+                <span asp-validation-for="Role" class="text-danger small"></span>
+            </div>
+
+            <!-- Profile Image Upload at Sign Up -->
+            <div class="card p-3 mb-4 border-0 shadow-sm rounded-4" style="background: linear-gradient(135deg, #fff7ed 0%, #fff3ec 100%); border: 1.5px solid #fde0cc !important;">
+                <label class="form-label small fw-bold text-dark d-block text-center mb-2">
+                    <i class="bi bi-camera-fill me-1" style="color:#f26522;"></i> Upload Your Profile Photo (Shown on Top Navigation Bar)
+                </label>
+
+                <div class="d-flex flex-column flex-sm-row justify-content-center align-items-center gap-3 mb-3">
+                    <div class="position-relative">
+                        <img id="currentAvatarPreview" src="~/images/avatars/customer.svg"
+                             class="rounded-circle border border-3 shadow-sm"
+                             style="width: 82px; height: 82px; object-fit: cover; background: #fff; border-color: #f26522 !important;"
+                             alt="Profile Photo Preview" />
+                        <span class="position-absolute bottom-0 end-0 bg-success border border-white rounded-circle p-1" title="Ready"></span>
+                    </div>
+
+                    <div class="text-center text-sm-start">
+                        <label for="photoFileInput" class="btn btn-sm btn-primary-custom mb-1" style="cursor: pointer;">
+                            <i class="bi bi-cloud-arrow-up me-1"></i> Upload Image From Device
+                        </label>
+                        <input type="file" asp-for="PhotoFile" id="photoFileInput" class="d-none" accept="image/*" />
+                        <div class="small text-muted" id="photoFileName">JPG, PNG, WebP or GIF up to 5MB</div>
+                    </div>
+                </div>
+
+                <div class="text-center">
+                    <span class="badge bg-white text-secondary border mb-2 px-2 py-1" style="font-size: 0.72rem;">OR PICK A PRESET AVATAR</span>
+                    <div class="d-flex justify-content-center gap-2">
+                        <img src="~/images/avatars/customer.svg" class="avatar-option selected rounded-circle" style="width: 42px; height: 42px; cursor: pointer;" data-avatar="/images/avatars/customer.svg" title="Customer Avatar" />
+                        <img src="~/images/avatars/female.svg" class="avatar-option rounded-circle" style="width: 42px; height: 42px; cursor: pointer;" data-avatar="/images/avatars/female.svg" title="Seller / Female Avatar" />
+                        <img src="~/images/avatars/admin.svg" class="avatar-option rounded-circle" style="width: 42px; height: 42px; cursor: pointer;" data-avatar="/images/avatars/admin.svg" title="Store Owner Avatar" />
+                    </div>
+                    <input type="hidden" asp-for="SelectedAvatar" id="selectedAvatarInput" value="/images/avatars/customer.svg" />
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="FullName" class="form-label small fw-bold">Full Name / Store Owner</label>
+                    <input asp-for="FullName" class="form-control" placeholder="Aarav Sharma" required />
+                    <span asp-validation-for="FullName" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Email" class="form-label small fw-bold">Email Address</label>
+                    <input asp-for="Email" class="form-control" placeholder="aarav@example.com" required />
+                    <span asp-validation-for="Email" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="PhoneNumber" class="form-label small fw-bold">Mobile Number</label>
+                    <input asp-for="PhoneNumber" class="form-control" placeholder="+91 98765 43210" />
+                    <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="City" class="form-label small fw-bold">City</label>
+                    <input asp-for="City" class="form-control" placeholder="Mumbai" />
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-8 mb-3">
+                    <label asp-for="Address" class="form-label small fw-bold">Address / Store Location</label>
+                    <input asp-for="Address" class="form-control" placeholder="Flat 402, Lotus Residency, Andheri West" />
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label asp-for="PostalCode" class="form-label small fw-bold">PIN Code</label>
+                    <input asp-for="PostalCode" class="form-control" placeholder="400053" />
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Password" class="form-label small fw-bold">Password</label>
+                    <input asp-for="Password" class="form-control" placeholder="••••••••" required />
+                    <span asp-validation-for="Password" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="ConfirmPassword" class="form-label small fw-bold">Confirm Password</label>
+                    <input asp-for="ConfirmPassword" class="form-control" placeholder="••••••••" required />
+                    <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary-custom w-100 justify-content-center py-2 mb-3 shadow-sm">
+                <i class="bi bi-check-circle"></i> Create NovaMart Account
+            </button>
+
+            <div class="text-center">
+                <span class="text-muted small">Already registered? </span>
+                <a asp-action="Login" class="small fw-bold text-decoration-none" style="color:#f26522;">Sign In Here</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.getElementById('photoFileInput')?.addEventListener('change', function (e) {
+            const file = e.target.files[0];
+            if (file) {
+                document.getElementById('photoFileName').innerHTML =
+                    '<span class="text-success fw-bold"><i class="bi bi-check2-circle"></i> Selected: ' + file.name + '</span>';
+                const reader = new FileReader();
+                reader.onload = function (evt) {
+                    document.getElementById('currentAvatarPreview').src = evt.target.result;
+                    document.querySelectorAll('.avatar-option').forEach(el => el.classList.remove('selected'));
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+    </script>
+}

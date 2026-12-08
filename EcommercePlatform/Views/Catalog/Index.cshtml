@@ -1,0 +1,153 @@
+@model IEnumerable<EcommercePlatform.Services.ProductService.Models.Product>
+@using EcommercePlatform.Services.ProductService.Models
+@{
+    ViewData["Title"] = "Shop Catalog – NovaMart India";
+    var categories = ViewBag.Categories as List<Category> ?? new List<Category>();
+    int? selectedCat = ViewBag.SelectedCategoryId;
+    string? searchTerm = ViewBag.SearchTerm;
+    string? sortBy = ViewBag.SortBy;
+    var canSell = User.Identity?.IsAuthenticated == true && (User.IsInRole("Seller") || User.IsInRole("Admin"));
+}
+
+<div class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <h2 class="fw-bold mb-1">Shop NovaMart Catalog</h2>
+            <p class="text-muted small mb-0">Top-rated brands, festive offers &amp; pan-India express delivery</p>
+        </div>
+
+        <div class="d-flex gap-2 align-items-center flex-wrap">
+            <a asp-action="Availability" class="btn btn-outline-custom btn-sm rounded-pill px-3">
+                <i class="bi bi-clipboard2-data-fill me-1"></i>Stock Availability
+            </a>
+
+            @if (canSell)
+            {
+                <a asp-action="Create" class="btn btn-primary-custom btn-sm rounded-pill px-3 shadow-sm">
+                    <i class="bi bi-plus-circle-fill me-1"></i>Add New Product
+                </a>
+            }
+
+            <form asp-action="Index" method="get" class="d-flex gap-2 align-items-center">
+                @if (selectedCat.HasValue)
+                {
+                    <input type="hidden" name="categoryId" value="@selectedCat" />
+                }
+                @if (!string.IsNullOrEmpty(searchTerm))
+                {
+                    <input type="hidden" name="search" value="@searchTerm" />
+                }
+                <select name="sort" class="form-select form-select-sm rounded-pill px-3" onchange="this.form.submit()">
+                    <option value="">Sort: Featured</option>
+                    <option value="price_asc" selected="@(sortBy == "price_asc")">Price: Low to High</option>
+                    <option value="price_desc" selected="@(sortBy == "price_desc")">Price: High to Low</option>
+                    <option value="rating" selected="@(sortBy == "rating")">Top Rated</option>
+                </select>
+            </form>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Category Sidebar -->
+        <div class="col-lg-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3">
+                <h6 class="fw-bold text-uppercase text-muted small mb-3 px-2">Categories</h6>
+                <div class="list-group list-group-flush">
+                    <a asp-action="Index" asp-route-search="@searchTerm"
+                       class="list-group-item list-group-item-action border-0 rounded-3 mb-1 @(selectedCat == null ? "fw-bold" : "")"
+                       style="@(selectedCat == null ? "background:#fff3ec;color:#f26522;" : "")">
+                        <i class="bi bi-grid-fill me-2"></i>All Products
+                    </a>
+                    @foreach (var cat in categories)
+                    {
+                        <a asp-action="Index" asp-route-categoryId="@cat.Id" asp-route-search="@searchTerm"
+                           class="list-group-item list-group-item-action border-0 rounded-3 mb-1 @(selectedCat == cat.Id ? "fw-bold" : "")"
+                           style="@(selectedCat == cat.Id ? "background:#fff3ec;color:#f26522;" : "")">
+                            <i class="bi @cat.Icon me-2"></i>@cat.Name
+                        </a>
+                    }
+                </div>
+
+                <hr />
+                <form asp-action="Index" method="get" class="px-2">
+                    <label class="form-label small fw-bold text-muted">Keyword Search</label>
+                    <div class="input-group input-group-sm">
+                        <input type="text" name="search" value="@searchTerm" class="form-control" placeholder="Search products..." />
+                        <button class="btn btn-primary-custom btn-sm" type="submit"><i class="bi bi-search"></i></button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Product Grid -->
+        <div class="col-lg-9">
+            @if (!Model.Any())
+            {
+                <div class="text-center py-5 bg-white rounded-4 shadow-sm">
+                    <i class="bi bi-search display-3 text-muted"></i>
+                    <h4 class="mt-3 fw-bold">No products found</h4>
+                    <p class="text-muted">Try adjusting your search or category filter.</p>
+                    <a asp-action="Index" class="btn btn-primary-custom rounded-pill px-4">Reset Filters</a>
+                </div>
+            }
+            else
+            {
+                <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4">
+                    @foreach (var product in Model)
+                    {
+                        <div class="col">
+                            <div class="product-card shadow-sm">
+                                <a asp-action="Details" asp-route-id="@product.Id" class="text-decoration-none">
+                                    <div class="product-image-container">
+                                        @if (product.OriginalPrice.HasValue && product.OriginalPrice > product.Price)
+                                        {
+                                            var pct = (int)Math.Round((1 - (product.Price / product.OriginalPrice.Value)) * 100);
+                                            <span class="badge-featured">@pct% OFF</span>
+                                        }
+                                        <img src="@product.ImageUrl" alt="@product.Name" loading="lazy" />
+                                    </div>
+                                </a>
+                                <div class="p-3 d-flex flex-column flex-grow-1">
+                                    <div class="d-flex justify-content-between align-items-center mb-1">
+                                        <span class="badge bg-light text-muted border">@product.Brand</span>
+                                        <div class="star-rating small">
+                                            <i class="bi bi-star-fill"></i>
+                                            <span class="fw-bold text-dark ms-1">@product.Rating.ToString("0.0")</span>
+                                        </div>
+                                    </div>
+                                    <a asp-action="Details" asp-route-id="@product.Id" class="text-dark text-decoration-none">
+                                        <h6 class="fw-bold mb-2 text-truncate" title="@product.Name">@product.Name</h6>
+                                    </a>
+                                    <div class="mt-auto pt-2 d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <span class="fs-5 fw-bold" style="color:#f26522;">₹@product.Price.ToString("N0")</span>
+                                            @if (product.OriginalPrice.HasValue)
+                                            {
+                                                <small class="text-muted text-decoration-line-through ms-1">₹@product.OriginalPrice.Value.ToString("N0")</small>
+                                            }
+                                        </div>
+                                        <form asp-controller="Cart" asp-action="Add" method="post" class="d-flex gap-1">
+                                            <input type="hidden" name="productId" value="@product.Id" />
+                                            <input type="hidden" name="name" value="@product.Name" />
+                                            <input type="hidden" name="image" value="@product.ImageUrl" />
+                                            <input type="hidden" name="price" value="@product.Price" />
+                                            @if (canSell)
+                                            {
+                                                <a asp-action="Edit" asp-route-id="@product.Id" class="btn btn-outline-success btn-sm rounded-pill px-2" title="Edit Product">
+                                                    <i class="bi bi-pencil-square"></i>
+                                                </a>
+                                            }
+                                            <button type="submit" class="btn btn-primary-custom btn-sm rounded-pill px-3">
+                                                <i class="bi bi-cart-plus me-1"></i>Add
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>

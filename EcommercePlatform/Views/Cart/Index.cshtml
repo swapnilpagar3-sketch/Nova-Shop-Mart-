@@ -1,0 +1,134 @@
+@model EcommercePlatform.Services.CartService.CartSummaryDto
+@using EcommercePlatform.Services.DiscountService.Models
+@{
+    ViewData["Title"] = "Shopping Cart – NovaMart India";
+    var activeCoupons = ViewBag.ActiveCoupons as List<Coupon> ?? new List<Coupon>();
+}
+
+<div class="container py-5">
+    <h2 class="fw-bold mb-4"><i class="bi bi-cart3 me-2" style="color:#f26522;"></i>Your Shopping Cart</h2>
+
+    @if (!Model.Items.Any())
+    {
+        <div class="text-center py-5 bg-white rounded-4 shadow-sm">
+            <i class="bi bi-cart-x display-1 text-muted"></i>
+            <h4 class="mt-3 fw-bold">Your NovaMart cart is empty</h4>
+            <p class="text-muted">Explore bestselling gadgets, fashion, and home essentials at great Indian prices.</p>
+            <a asp-controller="Catalog" asp-action="Index" class="btn btn-primary-custom btn-lg rounded-pill px-5">
+                Start Shopping
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0">
+                            <thead style="background:#fff3ec;">
+                                <tr>
+                                    <th class="ps-4">Product</th>
+                                    <th>Price</th>
+                                    <th>Quantity</th>
+                                    <th>Total</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model.Items)
+                                {
+                                    <tr>
+                                        <td class="ps-4">
+                                            <div class="d-flex align-items-center gap-3">
+                                                <img src="@item.ProductImage" alt="@item.ProductName" class="rounded bg-light p-1" style="width: 56px; height: 56px; object-fit: contain;" />
+                                                <a asp-controller="Catalog" asp-action="Details" asp-route-id="@item.ProductId" class="fw-bold text-dark text-decoration-none">
+                                                    @item.ProductName
+                                                </a>
+                                            </div>
+                                        </td>
+                                        <td>₹@item.UnitPrice.ToString("N2")</td>
+                                        <td style="width: 140px;">
+                                            <form asp-action="UpdateQuantity" method="post" class="d-flex gap-1">
+                                                <input type="hidden" name="cartItemId" value="@item.Id" />
+                                                <input type="number" name="quantity" value="@item.Quantity" min="1" max="50" class="form-control form-control-sm text-center" />
+                                                <button type="submit" class="btn btn-sm btn-outline-custom"><i class="bi bi-arrow-repeat"></i></button>
+                                            </form>
+                                        </td>
+                                        <td class="fw-bold">₹@item.TotalPrice.ToString("N2")</td>
+                                        <td class="pe-3 text-end">
+                                            <form asp-action="Remove" method="post">
+                                                <input type="hidden" name="cartItemId" value="@item.Id" />
+                                                <button type="submit" class="btn btn-sm btn-outline-danger rounded-circle"><i class="bi bi-trash"></i></button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <!-- Coupon Card -->
+                <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+                    <h6 class="fw-bold mb-3"><i class="bi bi-tag-fill text-warning me-2"></i>Apply Promo Code</h6>
+                    @if (!string.IsNullOrEmpty(Model.AppliedCoupon))
+                    {
+                        <div class="alert alert-success d-flex justify-content-between align-items-center py-2 px-3 mb-2">
+                            <span><strong>@Model.AppliedCoupon</strong> applied!</span>
+                            <form asp-action="RemoveCoupon" method="post">
+                                <button type="submit" class="btn btn-sm btn-link text-danger p-0 text-decoration-none">Remove</button>
+                            </form>
+                        </div>
+                    }
+                    else
+                    {
+                        <form asp-action="ApplyCoupon" method="post" class="input-group mb-2">
+                            <input type="text" name="couponCode" class="form-control text-uppercase" placeholder="Enter coupon code" required />
+                            <button class="btn btn-dark" type="submit">Apply</button>
+                        </form>
+                    }
+                    @if (activeCoupons.Any())
+                    {
+                        <div class="small text-muted mt-2">
+                            Available codes: @string.Join(", ", activeCoupons.Select(c => c.Code))
+                        </div>
+                    }
+                </div>
+
+                <!-- Price Details Card -->
+                <div class="card border-0 shadow-sm rounded-4 p-4">
+                    <h5 class="fw-bold mb-3">Price Details</h5>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Price (@Model.TotalQuantity items)</span>
+                        <span>₹@Model.Subtotal.ToString("N2")</span>
+                    </div>
+                    @if (Model.DiscountAmount > 0)
+                    {
+                        <div class="d-flex justify-content-between mb-2 text-success">
+                            <span>Coupon Discount (@Model.AppliedCoupon)</span>
+                            <span>-₹@Model.DiscountAmount.ToString("N2")</span>
+                        </div>
+                    }
+                    <div class="d-flex justify-content-between mb-3">
+                        <span class="text-muted">Delivery Charges</span>
+                        <span class="@(Model.ShippingFee == 0 ? "text-success fw-bold" : "")">
+                            @(Model.ShippingFee == 0 ? "FREE" : $"₹{Model.ShippingFee:N2}")
+                        </span>
+                    </div>
+                    <hr />
+                    <div class="d-flex justify-content-between mb-4">
+                        <span class="fs-5 fw-bold">Total Payable</span>
+                        <span class="fs-5 fw-bold" style="color:#f26522;">₹@Model.Total.ToString("N2")</span>
+                    </div>
+
+                    <a asp-controller="Checkout" asp-action="Index" class="btn btn-primary-custom btn-lg w-100 justify-content-center rounded-pill">
+                        Place Order &amp; Checkout <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    }
+</div>

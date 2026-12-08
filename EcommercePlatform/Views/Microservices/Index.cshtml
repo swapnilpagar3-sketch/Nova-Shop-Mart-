@@ -1,0 +1,134 @@
+@{
+    ViewData["Title"] = "NovaMart Smart Order & Dispatch Hub";
+}
+
+<div class="container py-5">
+    <!-- Header -->
+    <div class="text-center mb-5">
+        <img src="~/images/Novamart3.webp" alt="NovaMart" height="52" class="mb-3" />
+        <h2 class="fw-bold" style="color:#0f2537;">Smart Order &amp; Dispatch Hub</h2>
+        <p class="text-muted">NovaMart's intelligent order processing engine – ensuring every order is fulfilled fast, accurately, and reliably.</p>
+        <span class="badge px-3 py-2 fw-semibold" style="background:#fff3ec;color:#f26522;">
+            <i class="bi bi-activity me-1"></i> All Systems Operational
+        </span>
+    </div>
+
+    <!-- Service Cards -->
+    <div class="row g-4 mb-5">
+        @{
+            var services = new[]
+            {
+                new { Icon="bi-person-badge-fill", Name="Customer Identity", Desc="Secure sign-in, OTP verification, account management & session handling.", Color="#4f46e5" },
+                new { Icon="bi-box-seam-fill", Name="Catalog Engine", Desc="Product listings, pricing, brand management, images & search indexing.", Color="#f26522" },
+                new { Icon="bi-layers-fill", Name="Stock Guard", Desc="Real-time inventory reservation, low-stock alerts & restock management.", Color="#22c55e" },
+                new { Icon="bi-cart-fill", Name="Smart Cart", Desc="Session-based & user cart, quantity updates, item persistence across devices.", Color="#0ea5e9" },
+                new { Icon="bi-clipboard2-check-fill", Name="Order Orchestrator", Desc="End-to-end order lifecycle – placement, confirmation, fulfilment & history.", Color="#8b5cf6" },
+                new { Icon="bi-phone-fill", Name="UPI & Payments", Desc="GPay, PhonePe, Paytm, RuPay card, NetBanking & Cash on Delivery.", Color="#f59e0b" },
+                new { Icon="bi-gift-fill", Name="Festive Offers", Desc="Coupon codes, seasonal discounts, flash sales & loyalty rewards.", Color="#e63946" },
+                new { Icon="bi-truck", Name="Express Logistics", Desc="Shipment dispatch, BlueDart/Delhivery integration & live tracking milestones.", Color="#06b6d4" },
+                new { Icon="bi-star-fill", Name="Verified Reviews", Desc="Purchase-verified product ratings, Q&A and seller feedback.", Color="#f59e0b" },
+                new { Icon="bi-bell-fill", Name="Instant Alerts", Desc="SMS/email/WhatsApp notifications for orders, delivery & offers.", Color="#10b981" }
+            };
+        }
+
+        @foreach (var svc in services)
+        {
+            <div class="col-sm-6 col-md-4 col-lg-3">
+                <div class="service-node-card healthy p-4 shadow-sm h-100">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <div class="rounded-circle d-flex align-items-center justify-content-center"
+                             style="width:48px;height:48px;background:@(svc.Color)22;">
+                            <i class="bi @svc.Icon fs-4" style="color:@svc.Color;"></i>
+                        </div>
+                        <div>
+                            <span class="badge bg-success-subtle text-success" style="font-size:0.68rem;">● Active</span>
+                            <h6 class="fw-bold mb-0 mt-1" style="font-size:0.9rem;">@svc.Name</h6>
+                        </div>
+                    </div>
+                    <p class="text-muted small mb-0">@svc.Desc</p>
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- Order Flow Timeline -->
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+                <h5 class="fw-bold mb-4" style="color:#0f2537;">
+                    <i class="bi bi-diagram-3-fill me-2" style="color:#f26522;"></i>
+                    Order Journey
+                </h5>
+                @{
+                    var steps = new[]
+                    {
+                        new { Title="Cart Confirmed", Desc="Items reserved in Stock Guard", Icon="bi-cart-check-fill", Color="#f26522" },
+                        new { Title="Payment Processed", Desc="UPI / Card / COD verified", Icon="bi-patch-check-fill", Color="#22c55e" },
+                        new { Title="Order Placed", Desc="Order Orchestrator assigns ID", Icon="bi-clipboard2-pulse-fill", Color="#4f46e5" },
+                        new { Title="Packed & Dispatched", Desc="Fulfilment centre confirms ship-out", Icon="bi-box-seam", Color="#8b5cf6" },
+                        new { Title="Out for Delivery", Desc="BlueDart / Delhivery en route", Icon="bi-truck", Color="#f59e0b" },
+                        new { Title="Delivered", Desc="Customer receives order ✓", Icon="bi-house-check-fill", Color="#10b981" }
+                    };
+                }
+                @foreach (var step in steps)
+                {
+                    <div class="saga-timeline-item">
+                        <div class="saga-timeline-dot" style="background:@step.Color;box-shadow:0 0 0 2px @step.Color;"></div>
+                        <div class="ms-2">
+                            <h6 class="fw-bold mb-0 small">
+                                <i class="bi @step.Icon me-2" style="color:@step.Color;"></i>@step.Title
+                            </h6>
+                            <small class="text-muted">@step.Desc</small>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+                <h5 class="fw-bold mb-4" style="color:#0f2537;">
+                    <i class="bi bi-graph-up-arrow me-2" style="color:#f26522;"></i>
+                    Platform Highlights
+                </h5>
+                <div class="row g-3 text-center">
+                    @{
+                        var stats = new[]
+                        {
+                            new { Val="10", Label="Specialised Domains", Icon="bi-grid-3x3-gap-fill" },
+                            new { Val="99.9%", Label="Uptime SLA", Icon="bi-activity" },
+                            new { Val="<2s", Label="Order Processing", Icon="bi-stopwatch-fill" },
+                            new { Val="₹0", Label="COD Extra Charges", Icon="bi-cash-stack" }
+                        };
+                    }
+                    @foreach (var stat in stats)
+                    {
+                        <div class="col-6">
+                            <div class="p-3 rounded-3 h-100" style="background:#fff3ec;">
+                                <i class="bi @stat.Icon fs-3 mb-2 d-block" style="color:#f26522;"></i>
+                                <div class="fw-bold fs-4" style="color:#0f2537;">@stat.Val</div>
+                                <small class="text-muted">@stat.Label</small>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <div class="mt-4 p-3 rounded-3" style="background:#f0fdf4;">
+                    <h6 class="fw-bold mb-2 text-success">
+                        <i class="bi bi-shield-check me-1"></i> Delivery Partners
+                    </h6>
+                    <div class="d-flex gap-3 flex-wrap">
+                        <span class="badge bg-white border text-dark px-3 py-2 shadow-sm">
+                            <i class="bi bi-truck text-primary me-1"></i> BlueDart
+                        </span>
+                        <span class="badge bg-white border text-dark px-3 py-2 shadow-sm">
+                            <i class="bi bi-truck text-success me-1"></i> Delhivery
+                        </span>
+                        <span class="badge bg-white border text-dark px-3 py-2 shadow-sm">
+                            <i class="bi bi-mailbox text-warning me-1"></i> India Post
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

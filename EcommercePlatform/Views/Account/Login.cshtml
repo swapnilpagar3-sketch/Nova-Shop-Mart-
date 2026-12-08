@@ -1,0 +1,86 @@
+@model EcommercePlatform.Models.LoginViewModel
+@{
+    ViewData["Title"] = "Sign In to NovaMart";
+}
+
+<div class="auth-bg">
+    <div class="auth-card">
+        <div class="text-center mb-4">
+            <img src="~/images/Novamart3.webp" alt="NovaMart Logo" class="brand-logo-img mb-3" style="height: 58px;" />
+            <h4 class="fw-bold text-dark mb-1">Welcome Back to NovaMart!</h4>
+            <p class="text-muted small">Sign in to your Customer, Seller, Delivery Agent, or Admin account</p>
+        </div>
+
+        <form asp-action="Login" method="post" asp-route-returnurl="@Model?.ReturnUrl">
+            @Html.AntiForgeryToken()
+
+            <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label small fw-bold">Email Address</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-light text-muted"><i class="bi bi-envelope"></i></span>
+                    <input asp-for="Email" class="form-control" placeholder="name@domain.com" id="loginEmail" required />
+                </div>
+                <span asp-validation-for="Email" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <label asp-for="Password" class="form-label small fw-bold mb-0">Password</label>
+                    <a asp-action="ForgotPassword" class="small text-decoration-none fw-semibold" style="color:#f26522;">Forgot Password?</a>
+                </div>
+                <div class="input-group">
+                    <span class="input-group-text bg-light text-muted"><i class="bi bi-shield-lock"></i></span>
+                    <input asp-for="Password" class="form-control" placeholder="••••••••" id="loginPassword" required />
+                </div>
+                <span asp-validation-for="Password" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3 form-check">
+                <input asp-for="RememberMe" class="form-check-input" />
+                <label asp-for="RememberMe" class="form-check-label small text-muted">Keep me signed in</label>
+            </div>
+
+            <button type="submit" class="btn btn-primary-custom w-100 justify-content-center py-2 mb-3 shadow-sm">
+                <i class="bi bi-box-arrow-in-right"></i> Sign In to Account
+            </button>
+
+            <!-- 1-Click Demo Accounts -->
+            <div class="p-3 rounded-3 mb-3 border" style="background:#fff8f4;">
+                <div class="small fw-bold text-muted mb-2">
+                    <i class="bi bi-lightning-charge text-warning"></i> 1-Click Demo Logins:
+                </div>
+                <div class="d-flex gap-2 flex-wrap">
+                    <button type="button" class="btn btn-sm btn-outline-primary" onclick="fillLogin('john@example.com', 'Customer@123')">
+                        <i class="bi bi-person me-1"></i> Customer
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-success" onclick="fillLogin('seller@novamart.com', 'Seller@123')">
+                        <i class="bi bi-shop me-1"></i> Seller
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-info text-dark" onclick="fillLogin('delivery@novamart.com', 'Delivery@123')">
+                        <i class="bi bi-truck me-1"></i> Delivery Agent
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-danger" onclick="fillLogin('admin@novamart.com', 'Admin@123')">
+                        <i class="bi bi-shield-lock me-1"></i> Admin
+                    </button>
+                </div>
+            </div>
+
+            <div class="text-center">
+                <span class="text-muted small">New to NovaMart? </span>
+                <a asp-action="Register" class="small fw-bold text-decoration-none" style="color:#f26522;">Create an Account</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        function fillLogin(email, pass) {
+            $('#loginEmail').val(email);
+            $('#loginPassword').val(pass);
+        }
+    </script>
+}
